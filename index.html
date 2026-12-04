@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actor-network rings</title>
+<style>
+/* VOICE: quiet working tool, a drafting sheet for tracing actants
+   IDEA: a radial controversy map drawn by hand, like the tree of disagreement
+   PICTURE: the rings themselves, filling the screen; double-click a ring to add
+   COLOUR and TYPE: white sheet, black ink, grey rings, teal links, yellow accent from the sketch; Helvetica
+   LAYOUT: modest title, one toolbar, square board below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ededed);--mute:light-dark(#666,#9a9a9a);--ring:light-dark(#cdcdcd,#3e3e3e);--lnk:light-dark(#2f6f86,#7cc0d6);--acc:#ffd400;--accInk:#141414;--line:light-dark(#e2e2e2,#2c2c2c);--panel:light-dark(#f3f3f1,#1d1d1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Helvetica,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100svh}
+header{padding:20px max(4vw,16px) 8px}
+h1{font-size:28px;line-height:1.05;margin:0 0 4px;font-weight:700}
+.help{margin:0;color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(4vw,16px);border-block:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.grp{display:flex;align-items:center;gap:6px}
+.grp>span{font-size:14px;color:var(--mute)}
+.end{margin-inline-start:auto}
+button{font:600 14px Helvetica,"Helvetica Neue",Arial,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sq{width:40px;padding:0;font-size:18px}
+#rN{min-width:1.2em;text-align:center}
+.sel{position:absolute;top:0;left:0;z-index:6;display:flex;gap:6px;padding:6px;background:var(--bg);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:8px}
+.sel[hidden]{display:none}
+main{flex:1;display:flex;min-height:0}
+#stage{position:relative;flex:1;min-height:420px}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Vertical bar on the right that turns the whole drawing */
+.dial{position:absolute;right:0;top:12%;bottom:12%;width:52px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:4}
+.dial label,.dial output{font-size:12px;color:var(--mute)}
+#vrot{flex:1;writing-mode:vertical-lr;direction:rtl;width:28px;accent-color:#e9a800;cursor:ns-resize;margin:0}
+#credit{position:absolute;left:max(4vw,16px);bottom:12px;margin:0;font-size:13px;color:var(--mute);pointer-events:none;z-index:4}
+#hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-size:14px;color:var(--mute);background:var(--bg);padding:4px 10px;border-radius:6px;pointer-events:none}
+.ring{fill:none;stroke:var(--ring);stroke-width:1;vector-effect:non-scaling-stroke}
+.lnk{fill:none;stroke:var(--lnk);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.lnk.dash{stroke-dasharray:5 4}
+.lnk.on{stroke-width:2.6}
+.lhit{fill:none;stroke:transparent;stroke-width:14;vector-effect:non-scaling-stroke;cursor:pointer}
+.tmp{fill:none;stroke:var(--lnk);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.hit{fill:transparent;cursor:crosshair}.thit{fill:transparent}.lbl,.thit{cursor:grab}
+.node{cursor:grab}
+.dot{fill:var(--bg);stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.lbl{fill:var(--ink)}
+.clbl{font-size:19px;font-weight:700;fill:var(--ink)}
+svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
+.cdot{fill:var(--ink)}
+.node.on .dot,.node.tgt .dot,.node.on .cdot,.node.tgt .cdot{fill:var(--acc);stroke:var(--accInk);stroke-width:1;vector-effect:non-scaling-stroke}
+.node.on .lbl{font-weight:700}
+.rhit{fill:none;stroke:transparent;stroke-width:14;vector-effect:non-scaling-stroke;cursor:grab}
+.ring:has(+.rhit:hover){stroke:var(--ink)}
+.pop{position:absolute;z-index:10;width:250px;background:var(--bg);border:1px solid var(--ink);border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.pop[hidden]{display:none}
+.pop label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.phint{margin:4px 0 0;font-size:13px;color:var(--mute)}
+.pop select{width:100%;font:16px Helvetica,"Helvetica Neue",Arial,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink);margin-top:2px}
+#popLinkL{margin-top:8px}
+#popFind{margin-top:2px}
+.pop select[size]{height:auto;padding:4px}
+.pop input{width:100%;font:16px Helvetica,"Helvetica Neue",Arial,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
+.pop div{display:flex;gap:6px;margin-top:8px}
+.pop .ok{background:var(--acc);color:var(--accInk);border-color:var(--accInk)}
+#status{font-size:13px;color:var(--mute);min-width:4em}
+@media(max-width:600px){h1{font-size:24px}.end{margin-inline-start:0}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:in .12s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Actor-network rings</h1>
+  <p class="help">Drag a ring to turn its words round it (linked words on outer rings follow). Double-click a ring to add a word at the nearest N, E, S or W point; triple-click it to spread its words evenly round the ring or stack them again. Drag from one dot to another to draw a line. Drag a word's text to rearrange it along a ring or move it to another ring. Double-click a word to rename it, double-click a line to remove it, Delete removes, Ctrl/⌘ Z undoes. Pinch to zoom, two-finger scroll to pan.</p>
+</header>
+<div class="bar">
+  <div class="grp"><span>Rings</span>
+    <button id="rMinus" class="sq" aria-label="Remove outer ring">−</button>
+    <b id="rN">3</b>
+    <button id="rPlus" class="sq" aria-label="Add a ring">+</button>
+  </div>
+  <div class="grp end">
+    <span id="status" role="status" aria-live="polite"></span>
+    <button id="bSave">Save</button>
+    <button id="bOpen">Open</button>
+    <input id="fOpen" type="file" accept=".json,application/json" hidden>
+    <button id="bFit">Fit view</button>
+    <button id="bUndo">Undo</button>
+    <button id="bCopy">Copy SVG</button>
+    <button id="bClear">Clear</button>
+  </div>
+</div>
+<main>
+  <div id="stage">
+        <div id="selBar" class="sel" hidden>
+    <button id="bRename">Rename</button>
+    <button id="bDash">Make dashed</button>
+    <button id="bDel">Delete</button>
+  </div>
+    <svg id="board" viewBox="0 0 1000 1000" aria-label="Rings with actants and links"></svg>
+    <div class="dial"><label for="vrot">Rotate</label><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV">0°</output></div>
+    <p id="credit">Created by Kyuwon Park</p>
+    <p id="hint">Double-click a ring to add your first word</p>
+    <form id="pop" class="pop" hidden>
+      <label id="popL" for="popIn">Add word</label>
+      <input id="popIn" autocomplete="off" maxlength="600">
+      <p id="popHint" class="phint">Separate several words with commas to add them all at once.</p>
+      <label id="popLinkL" for="popFind">Connect each to</label>
+      <input id="popFind" type="search" placeholder="Search words…" autocomplete="off">
+      <select id="popLink" size="5"></select>
+      <div><button type="submit" id="popOk" class="ok">Add</button><button type="button" id="popX">Done</button></div>
+    </form>
+  </div>
+</main>
+<script>
+{
+const KEY='ant-rings-v1',C=0,FMAX=15,FMIN=6,GAP=36,MINGAP=80;
+const FONT='Helvetica, "Helvetica Neue", Arial, sans-serif';
+const mctx=document.createElement('canvas').getContext('2d');
+function tw(t,size,bold){mctx.font=`${bold?'700 ':''}${size}px ${FONT}`;return mctx.measureText(t).width}
+let L={r:[0],f:[0],E:500},V={z:1,ox:0,oy:0};
+function applyView(){const w=2*L.E/V.z;svg.setAttribute('viewBox',`${(V.ox-w/2).toFixed(2)} ${(V.oy-w/2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}`)}
+const $=id=>document.getElementById(id);
+const svg=$('board'),stage=$('stage'),pop=$('pop'),inp=$('popIn');
+let S=load()||{center:'Abandoned boat',rings:3,words:[],links:[],seq:1};
+let lastLinkTo='',hist=[],sel=null,drag=null,popCtx=null,lastTap={id:null,t:0},clearArm=0;
+
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.words)&&Array.isArray(s.links))return s}catch(e){}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>100)hist.shift()}
+function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());sel=null;closePop();commit()}
+function commit(){render();save()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=a=>((a%360)+360)%360;
+function R(i){return L.r[i]||0}
+// Rings grow to fit the longest label inside them; crowded rings get smaller text.
+// Each line gets its own lane in the gap just inside the outer ring it reaches, so lines never share a track.
+const LANE=11,SEP=5,PAL=['#e4572e','#2a9d8f','#e9a800','#4c6ef5','#c2185b','#5aa02c','#8e5cc9','#f07c3a','#1b98c9','#b5651d'];
+let LN=new Map(),COL=new Map(),OFF=new Map();
+const W=id=>S.words.find(w=>w.id===id);
+// The "source" of a line: the inner word, or for two words on the same ring, the one with more lines (the hub),
+// so every line from a hub shares one colour and one trunk.
+const deg=id=>S.links.reduce((n,l)=>n+(l.a===id||l.b===id),0);
+function innerOf(l){if(l.a==='c'||l.b==='c')return'c';const wa=W(l.a),wb=W(l.b);if(!wa||!wb)return null;
+  if(wa.ring!==wb.ring)return wb.ring<wa.ring?wb.id:wa.id;return deg(wb.id)>deg(wa.id)?wb.id:wa.id}
+function routes(){
+  LN=new Map();COL=new Map();const cnt={},key=id=>id==='c'?[0,0]:[W(id).ring,W(id).ord];
+  const ls=S.links.filter(l=>innerOf(l)),grp=new Map();
+  ls.sort((x,y)=>{const a=key(innerOf(x)),b=key(innerOf(y));return a[0]-b[0]||a[1]-b[1]});
+  for(const l of ls){
+    const io=innerOf(l);if(!COL.has(io))COL.set(io,PAL[COL.size%PAL.length]);
+    if(io==='c')continue;
+    const g=Math.max(W(l.a).ring,W(l.b).ring),key=io+'@'+g;cnt[g]=cnt[g]||0;
+    if(!grp.has(key))grp.set(key,cnt[g]++);LN.set(l,{g,k:grp.get(key)});
+  }
+  return cnt;
+}
+// Lines arriving at a word from different sources come in side by side instead of on top of each other.
+function offsets(){
+  OFF=new Map();for(const l of S.links)OFF.set(l,{a:0,b:0});
+  for(const w of S.words){
+    // Lines from the same word share one trunk; only lines arriving from different words are spread apart.
+    const ls=S.links.filter(l=>(l.a===w.id||l.b===w.id)&&innerOf(l)!==w.id);if(ls.length<2)continue;
+    const dl=l=>{const o=W(l.a===w.id?l.b:l.a);return o?((o.ang-w.ang+540)%360)-180:0};
+    ls.sort((x,y)=>dl(x)-dl(y)).forEach((l,j)=>{const o=OFF.get(l),v=(j-(ls.length-1)/2)*SEP;if(l.a===w.id)o.a=v;else o.b=v});
+  }
+}
+const colorOf=l=>COL.get(innerOf(l))||'#2f6f86';
+function layout(){
+  const n=S.rings,r=[0],f=[0];let ext=0;const cnt=routes();
+  for(let i=1;i<=n;i++)f[i]=FMAX;
+  for(let pass=0;pass<3;pass++){
+    let cur=Math.max(110,tw(S.center,19,true)/2+40);
+    for(let i=1;i<=n;i++){
+      r[i]=cur;
+      const ws=S.words.filter(w=>w.ring===i);
+      const step=stack(i,cur);
+      f[i]=ws.length>1?Math.max(FMIN,Math.min(FMAX,cur*step*Math.PI/180*.85)):FMAX;
+      const maxW=ws.reduce((m,w)=>Math.max(m,tw(w.label,f[i])),0);
+      ext=cur+(maxW?maxW+10:0);
+      cur+=Math.max(MINGAP,(maxW?maxW+10:0)+Math.max(GAP,22+(cnt[i+1]||0)*LANE));
+    }
+  }
+  L={r,f,E:Math.max(500,ext+40)};
+  applyView();
+}
+// Words on a ring are stacked from the bottom middle, evenly and closely spaced, in their order.
+const SP=24;
+const rel=a=>((norm(a)-90+540)%360)-180;
+const baseOf=i=>S.base&&S.base[i]!=null?S.base[i]:90;
+// Words stack at the nearest compass point (N, E, S or W) of the ring, turned along with the ring.
+const compass=(i,ang)=>norm(Math.round((ang-(baseOf(i)-90))/90)*90);
+const cmean=a=>{let x=0,y=0;for(const v of a){x+=Math.cos(v*Math.PI/180);y+=Math.sin(v*Math.PI/180)}return Math.atan2(y,x)*180/Math.PI};
+function stack(i,r){
+  const ws=S.words.filter(w=>w.ring===i).sort((x,y)=>x.ord-y.ord),n=ws.length,base=baseOf(i),sp=S.spread&&S.spread[i];
+  const step=n>1?(sp?360/n:Math.min(360/n,SP/r*180/Math.PI)):0;
+  ws.forEach((w,j)=>{w.ord=j;if(w.anc==null)w.anc=90});
+  // A word linked to words on inner rings sits at the same angle as them (the average if several).
+  const want=ws.map(w=>{const a=[];for(const l of S.links){const o=l.a===w.id?W(l.b):l.b===w.id?W(l.a):null;if(o&&o.ring<i)a.push(o.ang)}return a.length?cmean(a):null});
+  if(sp){ws.forEach((w,j)=>w.ang=norm(base+(j-(n-1)/2)*step));return step}
+  const groups={},off=base-90;
+  ws.forEach((w,j)=>{if(want[j]==null)(groups[w.anc]=groups[w.anc]||[]).push(j)});
+  for(const a in groups){const g=groups[a];g.forEach((j,k)=>{want[j]=+a+off+(k-(g.length-1)/2)*step})}
+  const ref=cmean(want),rl=want.map(a=>((a-ref+540)%360)-180);
+  const idx=ws.map((w,j)=>j).sort((p,q)=>rl[p]-rl[q]||ws[p].ord-ws[q].ord),ps=[];
+  idx.forEach((j,k)=>{ps[k]=k?Math.max(rl[j],ps[k-1]+step):rl[j]});
+  const shift=idx.reduce((t,j,k)=>t+rl[j]-ps[k],0)/n;
+  idx.forEach((j,k)=>{ws[j].ang=norm(ref+ps[k]+shift)});
+  return step;
+}
+function pos(id){if(id==='c')return[C,C];const w=S.words.find(w=>w.id===id);if(!w)return[C,C];const a=w.ang*Math.PI/180,r=R(w.ring);return[C+r*Math.cos(a),C+r*Math.sin(a)]}
+function geom(w){const[x,y]=pos(w.id),a=norm(w.ang);return{x,y,rot:a,left:false,dx:9,fs:L.f[w.ring]||FMAX}}
+// Lines run out from a dot along its spoke, follow the gap just inside the outer ring, then drop into the other dot.
+function curve(l){
+  let a=l.a,b=l.b;if(innerOf(l)===b){a=l.b;b=l.a}
+  const f=n=>n.toFixed(1),wa=W(a),wb=W(b);
+  const[x1,y1]=pos(a),[x2,y2]=pos(b);
+  if(!wa||!wb)return`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`;
+  const ra=R(wa.ring),rb=R(wb.ring),aa=wa.ang,ab=wb.ang;
+  const ln=LN.get(l)||{g:Math.max(wa.ring,wb.ring),k:0},Rm=R(ln.g)-12-ln.k*LANE,o=OFF.get(l)||{a:0,b:0};
+  const pt=(ang,r)=>{const t=ang*Math.PI/180;return[C+r*Math.cos(t),C+r*Math.sin(t)]},P=p=>`${f(p[0])} ${f(p[1])}`;
+  const oa=a===l.a?o.a:o.b,ob=a===l.a?o.b:o.a;
+  const A=aa+oa/Rm*180/Math.PI,B=ab+ob/Rm*180/Math.PI,d=((B-A+540)%360)-180;
+  // The inner word's line starts past the end of its text, so it never runs through the label.
+  const tail=w=>Math.min(R(w.ring)+9+tw(w.label,L.f[w.ring]||FMAX)+5,Rm-2);
+  const startP=ra<rb?[pt(A,tail(wa))]:[pt(aa,ra-4.5),pt(A,ra-9)];
+  const endP=rb<ra?[pt(B,tail(wb))]:[pt(B,rb-9),pt(ab,rb-4.5)];
+  return`M${P(startP[0])}${startP.slice(1).map(p=>'L'+P(p)).join('')}L${P(pt(A,Rm))}A${f(Rm)} ${f(Rm)} 0 0 ${d>0?1:0} ${P(pt(B,Rm))}${endP.map(p=>'L'+P(p)).join('')}`;
+}
+
+function render(keep){
+  if(!keep)layout();else{routes();for(let i=1;i<=S.rings;i++)stack(i,R(i));applyView()}
+  offsets();
+  const k=(L.E/500/V.z).toFixed(3);
+  let h='';
+  for(let i=1;i<=S.rings;i++)h+=`<circle class="ring" cx="${C}" cy="${C}" r="${R(i)}"/><circle class="rhit" data-ring="${i}" cx="${C}" cy="${C}" r="${R(i)}"><title>Double-click to add a word to ring ${i}</title></circle>`;
+  S.links.forEach((l,i)=>{const on=sel&&sel.t==='l'&&sel.i===i,d=curve(l);h+=`<path class="lnk${l.dashed?' dash':''}${on?' on':''}" style="stroke:${colorOf(l)}" d="${d}"/><path class="lhit" data-link="${i}" d="${d}"/>`});
+  h+='<path id="tmp" class="tmp" d=""/>';
+  for(const w of S.words){const g=geom(w),on=sel&&sel.t==='n'&&sel.id===w.id;
+    h+=`<g class="node${on?' on':''}" data-node="${w.id}" transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><rect class="thit" x="${g.dx-2}" y="${(-g.fs*.65).toFixed(1)}" width="${(tw(w.label,g.fs)+4).toFixed(1)}" height="${(g.fs*1.3).toFixed(1)}"/><circle class="hit" r="${(9*k).toFixed(1)}"/><circle class="dot" r="4.5"/><text class="lbl" x="${g.dx}" dy="0.35em" font-size="${g.fs.toFixed(1)}" text-anchor="${g.left?'end':'start'}">${esc(w.label)}</text></g>`}
+  const con=sel&&sel.t==='n'&&sel.id==='c';
+  h+=`<g id="cg" class="node${con?' on':''}" data-node="c" transform="translate(${C} ${C}) rotate(${(-rotShown).toFixed(2)})"><circle class="hit" r="20"/><circle class="cdot" r="7"/><text class="clbl" y="-18" text-anchor="middle">${esc(S.center)}</text></g>`;
+  svg.innerHTML=`<g id="rotg" transform="rotate(${rotShown.toFixed(2)})">${h}</g>`;
+  $('hint').hidden=S.words.length>0;
+  ui();
+}
+function ui(){
+  $('rN').textContent=S.rings;
+  $('rMinus').disabled=S.rings<=1||S.words.some(w=>w.ring===S.rings);
+  $('rPlus').disabled=S.rings>=8;
+  $('bUndo').disabled=!hist.length;
+  if(sel&&sel.t==='l'&&!S.links[sel.i])sel=null;
+  $('selBar').hidden=!sel;
+  if(sel){
+    $('bRename').hidden=sel.t!=='n';
+    $('bDash').hidden=sel.t!=='l';
+    $('bDel').hidden=sel.t==='n'&&sel.id==='c';
+    if(sel.t==='l')$('bDash').textContent=S.links[sel.i].dashed?'Make solid':'Make dashed';
+  }
+}
+
+// While a word is being renamed the drawing turns so that word reads flat; pointer maths undoes the turn.
+let rotShown=+S.vrot||0,rotTarget=rotShown,rotRAF=0;
+const turn=(x,y,deg)=>{const t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return{x:x*c-y*s,y:x*s+y*c}};
+function toSvg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return turn(q.x,q.y,-rotShown)}
+function setRot(t){
+  rotTarget=t;cancelAnimationFrame(rotRAF);
+  const from=rotShown,d=((t-from+540)%360)-180,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:320;
+  const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;rotShown=from+d*e;
+    const g=document.getElementById('rotg'),cg=document.getElementById('cg');if(g)g.setAttribute('transform',`rotate(${rotShown.toFixed(2)})`);
+    if(cg)cg.setAttribute('transform',`translate(${C} ${C}) rotate(${(-rotShown).toFixed(2)})`);
+    if(k<1)rotRAF=requestAnimationFrame(step);else rotShown=t};
+  rotRAF=requestAnimationFrame(step);
+}
+function toClient(x,y){const r=turn(x,y,rotTarget),p=svg.createSVGPoint();p.x=r.x;p.y=r.y;return p.matrixTransform(svg.getScreenCTM())}
+function nodeAt(e){const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest?el.closest('[data-node]'):null;return g?g.dataset.node:null}
+
+function openPop(ctx,x,y,label,val){
+  popCtx=ctx;$('popL').textContent=label;$('popOk').textContent=ctx.t==='add'?'Add':'Save';$('popX').textContent='Cancel';
+  inp.value=val||'';pop.hidden=false;
+  // When adding, the new words can be linked straight away to an existing word.
+  const add=ctx.t==='add',sl=$('popLink');
+  for(const id of ['popHint','popLinkL','popFind','popLink'])$(id).hidden=!add;$('popFind').value='';
+  if(add){
+    const opts=[['','Nothing'],['c',S.center],...S.words.slice().sort((a,b)=>a.ring-b.ring||a.ord-b.ord).map(w=>[w.id,w.label])];
+    linkOpts=opts;fillLinks('');
+    sl.value=lastLinkTo&&opts.some(o=>o[0]===lastLinkTo)?lastLinkTo:'';
+  }
+  const p=toClient(x,y),r=stage.getBoundingClientRect();
+  let L=p.x-r.left+20,T=p.y-r.top-24;
+  L=p.x-r.left-10;T=p.y-r.top+22;
+  L=Math.max(4,Math.min(L,r.width-pop.offsetWidth-4));T=Math.max(4,Math.min(T,r.height-pop.offsetHeight-4));
+  pop.style.left=L+'px';pop.style.top=T+'px';inp.focus();inp.select();
+}
+function closePop(){pop.hidden=true;popCtx=null;const v=+S.vrot||0;if(rotTarget!==v)setRot(v)}
+function openAdd(i,ang){ang=norm(compass(i,ang)+baseOf(i)-90);setRot(-(((ang+180)%360+360)%360-180));const a=ang*Math.PI/180;openPop({t:'add',ring:i,ang},C+R(i)*Math.cos(a),C+R(i)*Math.sin(a),'Add a word to ring '+i,'')}
+function openRename(id){const w=W(id);if(w)setRot(-(((w.ang+180)%360+360)%360-180));const[x,y]=pos(id);const cur=id==='c'?S.center:(S.words.find(w=>w.id===id)||{}).label;openPop({t:'ren',id},x,y,'Rename',cur)}
+
+pop.addEventListener('submit',e=>{
+  e.preventDefault();const v=inp.value.trim(),ctx=popCtx;if(!ctx)return;
+  if(!v){closePop();return}
+  snap();
+  if(ctx.t==='add'){
+    const to=$('popLink').value;lastLinkTo=to;
+    const names=v.split(',').map(t=>t.trim()).filter(Boolean);
+    for(const name of names){
+      const id='w'+(S.seq++);
+      S.words.push({id,ring:ctx.ring,ang:ctx.ang,anc:compass(ctx.ring,ctx.ang),ord:S.words.filter(w=>w.ring===ctx.ring).reduce((m,w)=>Math.max(m,w.ord+1),0),label:name});
+      if(to&&(to==='c'||W(to)))S.links.push({a:to,b:id,dashed:false});
+    }
+  }
+  else if(ctx.id==='c')S.center=v;
+  else{const w=S.words.find(w=>w.id===ctx.id);if(w)w.label=v}
+  closePop();commit();
+});
+$('popX').addEventListener('click',closePop);
+// Search box filters the "Connect each to" list; "Nothing" always stays available.
+let linkOpts=[];
+function fillLinks(q){
+  const sl=$('popLink'),cur=sl.value,t=q.trim().toLocaleLowerCase('tr');
+  const list=linkOpts.filter(([v,n])=>v===''||!t||n.toLocaleLowerCase('tr').includes(t));
+  sl.innerHTML=list.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  if(cur&&list.some(o=>o[0]===cur))sl.value=cur;else if(t&&list.length>1)sl.value=list[1][0];else sl.value='';
+}
+$('popFind').addEventListener('input',e=>fillLinks(e.target.value));
+$('popFind').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.focus()}});
+
+svg.addEventListener('pointerdown',e=>{
+  const rg=e.target.closest('[data-ring]');
+  if(rg){
+    e.preventDefault();const i=+rg.dataset.ring,q=toSvg(e);
+    drag={m:'rot',ring:i,x:e.clientX,y:e.clientY,moved:false,a0:Math.atan2(q.y-C,q.x-C)*180/Math.PI,b0:baseOf(i)};
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+  }
+  const n=e.target.closest('[data-node]');
+  if(n){
+    e.preventDefault();closePop();const id=n.dataset.node;
+    let m=e.target.classList.contains('lbl')||e.target.classList.contains('thit')?'move':'link';
+    if(id==='c')m='link';
+    // Remember how far out along the word you grabbed it, so the ring is chosen by where its dot would land.
+    const gp=toSvg(e),gw=W(id);
+    drag={id,m,x:e.clientX,y:e.clientY,moved:false,grab:gw?Math.hypot(gp.x-C,gp.y-C)-R(gw.ring):0};
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    return;
+  }
+  const l=e.target.closest('[data-link]');
+  closePop();
+  if(l){
+    const i=+l.dataset.link,now=Date.now();
+    if(lastTap.id==='l'+i&&now-lastTap.t<400){lastTap={id:null,t:0};snap();S.links.splice(i,1);sel=null;commit();return}
+    lastTap={id:'l'+i,t:now};
+  }
+  sel=l?{t:'l',i:+l.dataset.link}:null;render();
+});
+svg.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;if(drag.m!=='link')snap()}
+  const p=toSvg(e);
+  // Dragging a ring turns its whole stack; words on outer rings follow the words they're linked to.
+  if(drag.m==='rot'){S.base=S.base||{};S.base[drag.ring]=norm(drag.b0+Math.atan2(p.y-C,p.x-C)*180/Math.PI-drag.a0);closePop();render(true);return}
+  if(drag.m==='link'){
+    const[x,y]=pos(drag.id),t=nodeAt(e);
+    $('tmp').setAttribute('d',`M${x.toFixed(1)} ${y.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    svg.querySelectorAll('.node.tgt').forEach(g=>g.classList.remove('tgt'));
+    if(t&&t!==drag.id){const g=svg.querySelector(`[data-node="${t}"]`);if(g)g.classList.add('tgt')}
+  }else{
+    const w=S.words.find(w=>w.id===drag.id);if(!w)return;
+    const dx=p.x-C,dy=p.y-C,d=Math.hypot(dx,dy)-(drag.grab||0),pr=rel(Math.atan2(dy,dx)*180/Math.PI);
+    let best=1,bd=Infinity;for(let i=1;i<=S.rings;i++){const k=Math.abs(R(i)-d);if(k<bd){bd=k;best=i}}
+    const pa=Math.atan2(dy,dx)*180/Math.PI,anc=compass(best,pa),ra=x=>((x-(anc+baseOf(best)-90)+540)%360)-180;
+    const others=S.words.filter(o=>o.ring===best&&o!==w).sort((x,y)=>x.ord-y.ord);
+    const idx=others.filter(o=>ra(o.ang)<ra(pa)).length,key=best+':'+anc+':'+idx;
+    if(key!==drag.key){drag.key=key;w.ring=best;w.anc=anc;others.splice(idx,0,w);others.forEach((o,j)=>o.ord=j);render(true)}
+  }
+});
+function ringTap(i,cx,cy){
+  const now=Date.now(),n=lastTap.id==='r'+i&&now-lastTap.t<400?(lastTap.n||1)+1:1;
+  lastTap={id:'r'+i,t:now,n};
+  if(n===2){const q=toSvg({clientX:cx,clientY:cy});sel=null;render();openAdd(i,norm(Math.atan2(q.y-C,q.x-C)*180/Math.PI));return}
+  // Triple-click: spread this ring's words evenly all the way round, or stack them again.
+  if(n===3){closePop();snap();S.spread=S.spread||{};S.spread[i]=!S.spread[i];lastTap={id:null,t:0};commit();return}
+  closePop();sel=null;render();
+}
+function endDrag(e){
+  if(!drag)return;const d=drag;drag=null;
+  try{svg.releasePointerCapture(e.pointerId)}catch(_){}
+  if(d.m==='rot'){if(d.moved)commit();else ringTap(d.ring,d.x,d.y);return}
+  if(!d.moved){
+    const now=Date.now();
+    if(lastTap.id===d.id&&now-lastTap.t<400){lastTap={id:null,t:0};sel={t:'n',id:d.id};render();openRename(d.id);return}
+    lastTap={id:d.id,t:now};sel={t:'n',id:d.id};render();return;
+  }
+  if(d.m==='link'){
+    const t=e.type==='pointercancel'?null:nodeAt(e);
+    if(t&&t!==d.id&&!S.links.some(l=>(l.a===d.id&&l.b===t)||(l.a===t&&l.b===d.id))){snap();S.links.push({a:d.id,b:t,dashed:false});sel={t:'l',i:S.links.length-1};commit()}
+    else render();
+  }else commit();
+}
+svg.addEventListener('pointerup',endDrag);
+svg.addEventListener('pointercancel',endDrag);
+
+function delSel(){
+  if(!sel)return;
+  if(sel.t==='n'){if(sel.id==='c')return;const id=sel.id;snap();S.words=S.words.filter(w=>w.id!==id);S.links=S.links.filter(l=>l.a!==id&&l.b!==id)}
+  else{snap();S.links.splice(sel.i,1)}
+  sel=null;commit();
+}
+document.addEventListener('keydown',e=>{
+  if(e.target===inp){if(e.key==='Escape')closePop();return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;
+  if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();delSel()}
+  else if(e.key==='Enter'&&sel&&sel.t==='n'){e.preventDefault();openRename(sel.id)}
+  else if(e.key==='Escape'){sel=null;closePop();render()}
+});
+
+
+$('rPlus').addEventListener('click',()=>{if(S.rings>=8)return;snap();S.rings++;commit()});
+$('rMinus').addEventListener('click',()=>{if(S.rings<=1||S.words.some(w=>w.ring===S.rings))return;snap();S.rings--;commit()});
+$('bRename').addEventListener('click',()=>{if(sel&&sel.t==='n')openRename(sel.id)});
+$('bDash').addEventListener('click',()=>{if(sel&&sel.t==='l'&&S.links[sel.i]){snap();S.links[sel.i].dashed=!S.links[sel.i].dashed;commit()}});
+$('bDel').addEventListener('click',delSel);
+$('bUndo').addEventListener('click',undo);
+
+// Trackpad: pinch (ctrl+wheel, or Safari gestures) zooms around the cursor; two-finger scroll pans.
+function zoomAt(cx,cy,f){
+  const p=svg.createSVGPoint();p.x=cx;p.y=cy;const q=p.matrixTransform(svg.getScreenCTM().inverse());
+  const w=2*L.E/V.z,fx=(q.x-(V.ox-w/2))/w,fy=(q.y-(V.oy-w/2))/w;
+  V.z=Math.max(.4,Math.min(12,V.z*f));
+  const w2=2*L.E/V.z;V.ox=q.x-fx*w2+w2/2;V.oy=q.y-fy*w2+w2/2;
+  closePop();render(true);
+}
+svg.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const m=e.deltaMode===1?16:e.deltaMode===2?400:1;
+  if(e.ctrlKey||e.metaKey){zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*m*.01));return}
+  const upp=2*L.E/V.z/Math.min(svg.clientWidth,svg.clientHeight);V.ox+=e.deltaX*m*upp;V.oy+=e.deltaY*m*upp;closePop();applyView();
+},{passive:false});
+let gz=null;
+svg.addEventListener('gesturestart',e=>{e.preventDefault();gz=V.z});
+svg.addEventListener('gesturechange',e=>{e.preventDefault();if(gz)zoomAt(e.clientX,e.clientY,gz*e.scale/V.z)});
+svg.addEventListener('gestureend',e=>{e.preventDefault();gz=null});
+$('bFit').addEventListener('click',()=>{V={z:1,ox:0,oy:0};closePop();render(true)});
+
+function status(t){$('status').textContent=t;clearTimeout(status.t);status.t=setTimeout(()=>{$('status').textContent=''},2500)}
+$('bClear').addEventListener('click',()=>{
+  const b=$('bClear');
+  if(Date.now()-clearArm>3000){clearArm=Date.now();b.textContent='Confirm clear';setTimeout(()=>{b.textContent='Clear'},3000);return}
+  clearArm=0;b.textContent='Clear';snap();S.words=[];S.links=[];sel=null;closePop();commit();status('Cleared, Undo brings it back');
+});
+
+function exportSVG(){
+  layout();offsets();
+  const ink='#141414',ring='#bdbdbd',lnk='#2f6f86',E=L.E;
+  let h=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-E} ${-E} ${2*E} ${2*E}" width="${2*E}" height="${2*E}" font-family="Helvetica, Arial, sans-serif">`;
+  for(let i=1;i<=S.rings;i++)h+=`<circle cx="${C}" cy="${C}" r="${R(i)}" fill="none" stroke="${ring}" stroke-width="0.75"/>`;
+  for(const l of S.links)h+=`<path d="${curve(l)}" fill="none" stroke="${colorOf(l)}" stroke-width="0.6" stroke-linejoin="round"${l.dashed?' stroke-dasharray="5 4"':''}/>`;
+  for(const w of S.words){const g=geom(w);h+=`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><circle r="4.5" fill="#fff" stroke="${ink}" stroke-width="0.75"/><text x="${g.dx}" dy="0.35em" font-size="${g.fs.toFixed(1)}" fill="${ink}" text-anchor="${g.left?'end':'start'}">${esc(w.label)}</text></g>`}
+  h+=`<circle cx="${C}" cy="${C}" r="7" fill="${ink}"/><text x="${C}" y="${C-18}" font-size="19" font-weight="700" fill="${ink}" text-anchor="middle">${esc(S.center)}</text>`;
+  return h+'</svg>';
+}
+$('bCopy').addEventListener('click',()=>{
+  const t=exportSVG();
+  try{navigator.clipboard.writeText(t).then(()=>status('SVG copied, paste into Illustrator'),()=>status('Copy was blocked'))}catch(e){status('Copy was blocked')}
+});
+window.addEventListener('resize',()=>{if(popCtx)closePop()});
+
+// Save and Open: the whole drawing as a .json file the viewer keeps (Desktop or wherever they choose).
+let dl=null;
+const getDl=()=>{try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}};
+getDl();setTimeout(getDl,1500);
+function fileName(){const d=new Date(),p=n=>String(n).padStart(2,'0'),b=String(S.center||'drawing').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)||'drawing';return`${b}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`}
+$('bSave').addEventListener('click',async()=>{
+  const name=fileName(),data=JSON.stringify({app:'actor-network-rings',...S},null,1);
+  if(window.showSaveFilePicker&&window.top===window){
+    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:'Rings drawing',accept:{'application/json':['.json']}}]});
+      const w=await h.createWritable();await w.write(data);await w.close();status('Saved '+h.name);return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  if(dl){try{await dl.save({filename:name,data});status('Saved '+name);return}catch(e){status('Save was cancelled');return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);status('Saved '+name)}
+  catch(e){status('Saving is blocked here')}
+});
+$('bOpen').addEventListener('click',()=>$('fOpen').click());
+$('fOpen').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||!Array.isArray(d.words)||!Array.isArray(d.links))throw 0;
+    delete d.app;
+    d.rings=Math.max(1,Math.min(8,Math.round(+d.rings||3)));
+    d.center=String(d.center??'');
+    d.words=d.words.filter(w=>w&&typeof w.id==='string').map(w=>({...w,label:String(w.label??''),ring:Math.max(1,Math.min(d.rings,Math.round(+w.ring||1))),ord:+w.ord||0,ang:+w.ang||90}));
+    const ids=new Set(d.words.map(w=>w.id));ids.add('c');
+    d.links=d.links.filter(l=>l&&ids.has(l.a)&&ids.has(l.b)&&l.a!==l.b);
+    d.seq=Math.max(+d.seq||0,...d.words.map(w=>+String(w.id).replace(/\D/g,'')||0))+1;
+    snap();S=d;sel=null;closePop();rotShown=rotTarget=+S.vrot||0;commit();showV();status('Opened '+f.name);
+  }catch(err){status('That file is not a rings drawing')}
+});
+
+for(let i=1;i<=S.rings;i++)S.words.filter(w=>w.ring===i&&w.ord==null).sort((x,y)=>rel(x.ang||0)-rel(y.ang||0)).forEach((w,j)=>w.ord=j+1e3);
+// Rotate bar: turns the whole drawing round the centre and remembers the angle.
+const vr=$('vrot'),vrV=$('vrotV');
+function showV(){vr.value=Math.round(((+S.vrot||0)+540)%360-180);vrV.textContent=vr.value+'°'}
+function applyV(v){S.vrot=v;cancelAnimationFrame(rotRAF);rotShown=rotTarget=v;closePop();render(true);showV();save()}
+vr.addEventListener('input',()=>applyV(+vr.value));
+vr.addEventListener('dblclick',()=>applyV(0));
+showV();
+render();
+}
+</script>
+</body>
+</html>
