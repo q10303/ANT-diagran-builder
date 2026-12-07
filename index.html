@@ -16,7 +16,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Helvetica,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100svh}
 header{padding:20px max(4vw,16px) 8px}
 h1{font-size:28px;line-height:1.05;margin:0 0 4px;font-weight:700}
-.help{margin:0;color:var(--mute);font-size:14px}
+.intro{margin:4px 0 0;max-width:80ch;color:var(--mute);font-size:14px;line-height:1.45}
 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px max(4vw,16px);border-block:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{font-size:14px;color:var(--mute)}
@@ -37,7 +37,21 @@ main{flex:1;display:flex;min-height:0}
 .dial{position:absolute;right:0;top:12%;bottom:12%;width:52px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:4}
 .dial label,.dial output{font-size:12px;color:var(--mute)}
 #vrot{flex:1;writing-mode:vertical-lr;direction:rtl;width:28px;accent-color:#e9a800;cursor:ns-resize;margin:0}
-#credit{position:absolute;left:max(4vw,16px);bottom:12px;margin:0;font-size:13px;color:var(--mute);pointer-events:none;z-index:4}
+/* Instructions: a small ? that grows into the list of commands */
+#help{position:absolute;left:max(4vw,16px);bottom:52px;z-index:7}
+.qbtn{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;font-size:17px;font-weight:700;transition:transform .2s ease}
+.qbtn:hover{transform:scale(1.12)}
+#help.open .qbtn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hp{position:absolute;left:0;bottom:46px;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform-origin:0 100%;transform:scale(.08);opacity:0;visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s .28s}
+#help.open .hp{transform:none;opacity:1;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.hp h2{font-size:15px;margin:0 0 8px}
+.hp dl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:7px 12px;margin:0;font-size:13px;line-height:1.35}
+.hp dt{font-weight:700}.hp dd{margin:0;color:var(--mute)}
+/* Idle preview: only the drawing shows while nobody is using the page */
+header,.bar,.dial,#help,#credit,#hint,.sel{transition:opacity .8s ease}
+body.idle header,body.idle .bar,body.idle .dial,body.idle #help,body.idle #credit,body.idle #hint,body.idle .sel,body.idle .pop{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+#credit{position:absolute;left:max(4vw,16px);bottom:22px;margin:0;font-size:13px;color:var(--mute);pointer-events:none;z-index:4}
 #hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-size:14px;color:var(--mute);background:var(--bg);padding:4px 10px;border-radius:6px;pointer-events:none}
 .ring{fill:none;stroke:var(--ring);stroke-width:1;vector-effect:non-scaling-stroke}
 .lnk{fill:none;stroke:var(--lnk);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -74,8 +88,8 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
 </head>
 <body>
 <header>
-  <h1>Actor-network rings</h1>
-  <p class="help">Drag a ring to turn its words round it (linked words on outer rings follow). Double-click a ring to add a word at the nearest N, E, S or W point; triple-click it to spread its words evenly round the ring or stack them again. Drag from one dot to another to draw a line. Drag a word's text to rearrange it along a ring or move it to another ring. Double-click a word to rename it, double-click a line to remove it, Delete removes, Ctrl/⌘ Z undoes. Pinch to zoom, two-finger scroll to pan.</p>
+  <h1>ACTOR-NETWORK RINGS</h1>
+  <p class="intro">Actor-network theory (ANT) studies the world as networks of relations, in which people and non-human things (boats, maps, laws, money, sand) all act and shape one another. Nothing is fixed by itself; it holds only through the links that keep it in place. This page is a simple way to sketch such a network for your own topic: put your subject at the centre, add the actors around it ring by ring, and draw the links between them to see how they connect.</p>
 </header>
 <div class="bar">
   <div class="grp"><span>Rings</span>
@@ -103,8 +117,12 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
   </div>
     <svg id="board" viewBox="0 0 1000 1000" aria-label="Rings with actants and links"></svg>
     <div class="dial"><label for="vrot">Rotate</label><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV">0°</output></div>
+    <div id="help">
+      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Double-click it to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Leave it alone</dt><dd>After 30 seconds the controls hide and the drawing plays itself; move or touch to return.</dd></dl></div>
+      <button id="bHelp" class="qbtn" aria-expanded="false" aria-controls="helpPanel" title="Instructions">?</button>
+    </div>
     <p id="credit">Created by Kyuwon Park</p>
-    <p id="hint">Double-click a ring to add your first word</p>
+    <p id="hint">Double-click the centre to name your topic, then double-click a ring to add your first word</p>
     <form id="pop" class="pop" hidden>
       <label id="popL" for="popIn">Add word</label>
       <input id="popIn" autocomplete="off" maxlength="600">
@@ -126,7 +144,7 @@ let L={r:[0],f:[0],E:500},V={z:1,ox:0,oy:0};
 function applyView(){const w=2*L.E/V.z;svg.setAttribute('viewBox',`${(V.ox-w/2).toFixed(2)} ${(V.oy-w/2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}`)}
 const $=id=>document.getElementById(id);
 const svg=$('board'),stage=$('stage'),pop=$('pop'),inp=$('popIn');
-let S=load()||{center:'Abandoned boat',rings:3,words:[],links:[],seq:1};
+let S=load()||{center:'Your topic',rings:3,words:[],links:[],seq:1};
 let lastLinkTo='',hist=[],sel=null,drag=null,popCtx=null,lastTap={id:null,t:0},clearArm=0;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.words)&&Array.isArray(s.links))return s}catch(e){}return null}
@@ -511,6 +529,58 @@ function applyV(v){S.vrot=v;cancelAnimationFrame(rotRAF);rotShown=rotTarget=v;cl
 vr.addEventListener('input',()=>applyV(+vr.value));
 vr.addEventListener('dblclick',()=>applyV(0));
 showV();
+
+// Instructions toggle
+$('bHelp').addEventListener('click',()=>{const o=$('help').classList.toggle('open');$('bHelp').setAttribute('aria-expanded',o)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('open')){$('help').classList.remove('open');$('bHelp').setAttribute('aria-expanded',false)}});
+
+// Idle preview: after 20 s with no input the controls fade, the drawing turns slowly and
+// its words and lines appear and connect one by one, on a loop. Any input brings everything back.
+const IDLE_MS=30000,reduceM=matchMedia('(prefers-reduced-motion: reduce)');
+let idleT=0,idle=false,idleRAF=0,idleTimers=[];
+function poke(){if(idle)stopIdle();clearTimeout(idleT);idleT=setTimeout(startIdle,IDLE_MS)}
+['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true,capture:true}));
+function startIdle(){
+  if(drag||popCtx||!pop.hidden||document.hidden){poke();return}
+  idle=true;document.body.classList.add('idle');$('help').classList.remove('open');
+  if(reduceM.matches)return;
+  const t0=performance.now(),base=rotShown;
+  const spin=now=>{const a=base+(now-t0)/1000*3,g=document.getElementById('rotg'),cg=document.getElementById('cg');
+    if(g)g.setAttribute('transform',`rotate(${a.toFixed(2)})`);
+    if(cg)cg.setAttribute('transform',`translate(${C} ${C}) rotate(${(-a).toFixed(2)})`);
+    idleRAF=requestAnimationFrame(spin)};
+  idleRAF=requestAnimationFrame(spin);
+  play();
+}
+function stopIdle(){
+  idle=false;document.body.classList.remove('idle');cancelAnimationFrame(idleRAF);
+  idleTimers.forEach(clearTimeout);idleTimers=[];
+  svg.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  render(true);
+}
+const at=(ms,fn)=>idleTimers.push(setTimeout(fn,ms));
+function play(){
+  idleTimers.forEach(clearTimeout);idleTimers=[];
+  svg.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  const els=new Map([...svg.querySelectorAll('g.node[data-node]')].filter(n=>n.dataset.node!=='c').map(n=>[n.dataset.node,n]));
+  const lnks=[...svg.querySelectorAll('path.lnk')];
+  const order=S.words.slice().sort((a,b)=>a.ring-b.ring||a.ord-b.ord).map(w=>w.id);
+  const all=[...els.values(),...lnks];
+  all.forEach(el=>el.style.opacity=0);
+  const step=Math.max(90,Math.min(420,14000/Math.max(1,order.length)));
+  const shown=new Set(['c']),drawn=new Set();
+  const scale=Math.abs(svg.getScreenCTM()?.a||1);
+  const draw=p=>{if(!p)return;const len=p.getTotalLength(),D=Math.max(len,len*scale)*1.02+2;p.style.opacity=1;
+    p.animate([{strokeDasharray:`${D} ${D}`,strokeDashoffset:D},{strokeDasharray:`${D} ${D}`,strokeDashoffset:0}],{duration:1100,easing:'ease-in-out'})
+     .onfinish=()=>{p.style.strokeDasharray='';p.style.strokeDashoffset=''}};
+  const link=()=>S.links.forEach((l,j)=>{if(!drawn.has(j)&&shown.has(l.a)&&shown.has(l.b)){drawn.add(j);draw(lnks[j])}});
+  at(300,link);
+  order.forEach((id,i)=>at(600+i*step,()=>{const n=els.get(id);if(n){n.style.opacity=1;n.animate([{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'})}shown.add(id);link()}));
+  const end=600+order.length*step+1500;
+  at(end+5000,()=>all.forEach(el=>{el.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-in'}).onfinish=()=>{el.style.opacity=0}}));
+  at(end+6200,play);
+}
+poke();
 render();
 }
 </script>
