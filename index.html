@@ -76,8 +76,14 @@ body.demo #hint,body.demo .sel{display:none}
 body.lmode .node,body.lmode .rhit{pointer-events:none}
 body.lmode .lhit{cursor:pointer}
 body.lmode .lhit:hover{stroke:var(--acc);stroke-opacity:.35}
+.sbox{position:absolute;z-index:5;border:1px solid var(--ink);background:rgba(76,110,245,.08);pointer-events:none}.sbox.cross{border-style:dashed;background:rgba(90,160,44,.08)}.sbox[hidden]{display:none}
 .lsel{fill:none;stroke:var(--acc);stroke-opacity:.55;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 body.idle .lpanel{opacity:0;pointer-events:none}
+.exclose{position:absolute;top:8px;left:max(4vw,16px);z-index:7;min-height:36px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.exclose[hidden]{display:none}
+.exclose kbd{font:600 11px Helvetica,Arial,sans-serif;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-right:6px;opacity:.85}
+body.exOpen .sel,body.exOpen .lpanel{top:52px}
+body.idle .exclose,body.demo .exclose{display:none}
 /* Idle preview: only the drawing shows while nobody is using the page */
 header,.bar,.dial,#help,#credit,#hint,.sel{transition:opacity .8s ease}
 body.idle header,body.idle .bar,body.idle .dial,body.idle #help,body.idle #credit,body.idle #hint,body.idle .sel,body.idle .pop{opacity:0;pointer-events:none}
@@ -86,7 +92,7 @@ body.idle #board{pointer-events:none}
 body.idle{cursor:none}body.idle.showWake{cursor:default}
 #wake{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);z-index:20;display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;min-height:0;padding:10px 18px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 body.idle.showWake #wake{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:no-preference){body.idle.showWake #wake svg{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
+#wake kbd{font:600 11px Helvetica,Arial,sans-serif;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-right:6px}
 #credit{position:absolute;left:max(4vw,16px);bottom:22px;margin:0;font-size:13px;color:var(--mute);pointer-events:none;z-index:4}
 #hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-size:14px;color:var(--mute);background:var(--bg);padding:4px 10px;border-radius:6px;pointer-events:none}
 .ring{fill:none;stroke:var(--ring);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -146,13 +152,14 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
 </div>
 <main>
   <div id="stage">
-        <div id="selBar" class="sel" hidden>
+        <button id="bExClose" class="exclose" hidden title="Leave the example and go back to your drawing (Esc key)"><kbd>Esc</kbd> Escape example</button>
+    <div id="selBar" class="sel" hidden>
     <button id="bRename">Rename</button>
     <button id="bDash">Make dashed</button>
     <button id="bDel">Delete</button>
   </div>
     <div id="lpanel" class="lpanel" hidden>
-      <p class="lph" id="lphint">Click a line to select it; Shift-click to add more.</p>
+      <p class="lph" id="lphint">Click a line to select it. Shift adds, Ctrl/⌘ toggles. Drag → for a window, ← for a crossing box.</p>
       <div class="seg" role="group" aria-label="Line type">
         <button type="button" data-lt="solid" title="Normal line"><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="2"/></svg>Normal</button>
         <button type="button" data-lt="dashed" title="Dashed line"><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/></svg>Dashed</button>
@@ -164,13 +171,13 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
     <svg id="board" viewBox="0 0 1000 1000" aria-label="Rings with actants and links"></svg>
     <div class="dial"><label for="vrot">Rotate</label><button id="vUp" class="varr" aria-label="Turn anticlockwise one degree" title="Press or hold">▲</button><div class="vtrack"><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV" for="vrot">0°</output></div><button id="vDn" class="varr" aria-label="Turn clockwise one degree" title="Press or hold">▼</button></div>
     <div id="help">
-      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><div class="hpb"><button id="bDemo" type="button">▶ Show video</button><button id="bEx" type="button">Open example</button></div><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>▶ Show video</dt><dd>A 25-second preview of the example playing itself, with tips on how to use the page. Skip or Esc ends it; your own drawing is untouched.</dd><dt>Open example</dt><dd>Load a full drawing on extinct birds, about 100 actors on 5 rings, to explore (Undo brings yours back).</dd><dt>Sleep (button)</dt><dd>Go to sleep mode straight away.</dd><dt>Edit line type</dt><dd>Only the lines can be clicked (zoom, pan and Rotate still work). Click a line, or Shift-click several, then choose Normal, Dashed or Dotted and set the thickness in pt. Reset all makes every line normal again. Press the button again or Esc to finish.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Sleep</dt><dd>Hide everything but the drawing, which fills the screen, turns, zooms in and out, and redraws itself. It also starts by itself after 30 seconds untouched. To wake it, move the mouse and press the arrow, swipe up, or press Esc.</dd></dl></div>
+      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><div class="hpb"><button id="bDemo" type="button">▶ Show video</button><button id="bEx" type="button">Open example</button></div><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>▶ Show video</dt><dd>A 25-second preview of the example playing itself, with tips on how to use the page. Skip or Esc ends it; your own drawing is untouched.</dd><dt>Open example</dt><dd>Leave it with the “Esc Escape example” button at the top left, or the Esc key, to get your own drawing back. Load a full drawing on extinct birds, over 200 actors on 5 rings, to explore (Undo brings yours back).</dd><dt>Sleep (button)</dt><dd>Go to sleep mode straight away.</dd><dt>Edit line type</dt><dd>Only the lines can be clicked (zoom, pan and Rotate still work). Select lines as in Rhino: click picks one, Shift-click adds, Ctrl/⌘-click toggles, drag left→right for a window (lines fully inside) or right→left for a crossing box (lines it touches), Ctrl/⌘ A selects all, Esc clears. Then choose Normal, Dashed or Dotted and set the thickness in pt. Reset all makes every line normal again. Press the button again or Esc to finish.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Sleep</dt><dd>Hide everything but the drawing, which fills the screen, turns, zooms in and out, and redraws itself. It also starts by itself after 30 seconds untouched. To wake it, press Esc, or move the mouse and click “Esc Exit sleep” at the bottom.</dd></dl></div>
       <button id="bHelp" class="qbtn" aria-expanded="false" aria-controls="helpPanel" title="Instructions">?</button>
     </div>
     <p id="credit">Created by Kyuwon Park</p>
     <div id="demo" hidden><p id="demoCap" aria-live="polite"></p><button id="demoSkip" type="button">Skip</button></div>
     <div id="welcome" hidden><div class="wcard" role="dialog" aria-labelledby="wT"><h2 id="wT">Welcome</h2><p>Sketch the network around a topic, the way actor-network theory does: your topic in the middle, the people and things that act on it round it, ring by ring, and lines for how they connect.</p><div class="wb"><button id="wDemo" class="ok">▶ Watch a preview (25 s)</button><button id="wEx">Open the example: Extinct birds</button><button id="wBlank">Start blank</button></div></div></div>
-    <button id="wake" aria-label="Wake up: show the controls again"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Swipe up or press Esc</span></button>
+    <button id="wake" aria-label="Exit sleep: show the controls again"><span><kbd>Esc</kbd> Exit sleep</span></button>
     <p id="hint">Double-click the centre to name your topic, then double-click a ring to add your first word</p>
     <form id="pop" class="pop" hidden>
       <label id="popL" for="popIn">Add word</label>
@@ -532,7 +539,7 @@ function status(t){$('status').textContent=t;clearTimeout(status.t);status.t=set
 $('bClear').addEventListener('click',()=>{
   const b=$('bClear');
   if(Date.now()-clearArm>3000){clearArm=Date.now();b.textContent='Confirm clear';setTimeout(()=>{b.textContent='Clear'},3000);return}
-  clearArm=0;b.textContent='Clear';snap();S.words=[];S.links=[];sel=null;closePop();commit();status('Cleared, Undo brings it back');
+  clearArm=0;b.textContent='Clear';snap();S.words=[];S.links=[];sel=null;closePop();commit();dropEx();status('Cleared, Undo brings it back');
 });
 
 function exportSVG(){
@@ -580,7 +587,7 @@ $('fOpen').addEventListener('change',async e=>{
     const ids=new Set(d.words.map(w=>w.id));ids.add('c');
     d.links=d.links.filter(l=>l&&ids.has(l.a)&&ids.has(l.b)&&l.a!==l.b);
     d.seq=Math.max(+d.seq||0,...d.words.map(w=>+String(w.id).replace(/\D/g,'')||0))+1;
-    snap();S=d;sel=null;closePop();rotShown=rotTarget=+S.vrot||0;commit();showV();status('Opened '+f.name);
+    snap();S=d;sel=null;closePop();rotShown=rotTarget=+S.vrot||0;commit();showV();dropEx();status('Opened '+f.name);
   }catch(err){status('That file is not a rings drawing')}
 });
 
@@ -625,7 +632,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList
 
 // Sleep mode: after 30 s with no input (or the Sleep button) the controls go and the drawing
 // fills the screen, turns slowly, zooms in and out on its words, and its words and lines
-// appear and connect one by one. Only the swipe-up arrow, a swipe up, or Esc wakes it.
+// appear and connect one by one. Only the Exit sleep button or Esc wakes it.
 const IDLE_MS=30000,reduceM=matchMedia('(prefers-reduced-motion: reduce)');
 let idleT=0,idle=false,idleRAF=0,idleTimers=[],idleSince=0,savedV=null,wakeT=0,wheelUp=0,wheelT=0,touchY=null;
 function poke(){if(idle)return;clearTimeout(idleT);idleT=setTimeout(startIdle,IDLE_MS)}
@@ -635,11 +642,8 @@ function showWake(){if(!idle||performance.now()-idleSince<400)return;document.bo
 // While asleep, swallow everything except the ways out.
 addEventListener('pointermove',()=>{if(idle)showWake()},{capture:true});
 addEventListener('keydown',e=>{if(!idle)return;if(e.target===wakeBtn&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')stopIdle();else showWake()},{capture:true});
-addEventListener('wheel',e=>{if(!idle)return;e.preventDefault();e.stopImmediatePropagation();showWake();
-  // A two-finger swipe up on a trackpad
-  if(e.deltaY>0&&!e.ctrlKey){wheelUp+=e.deltaY;clearTimeout(wheelT);wheelT=setTimeout(()=>wheelUp=0,400);if(wheelUp>220){wheelUp=0;stopIdle()}}},{capture:true,passive:false});
-addEventListener('touchstart',e=>{if(idle){touchY=e.touches[0].clientY;showWake()}},{capture:true,passive:true});
-addEventListener('touchend',e=>{if(idle&&touchY!=null){const dy=e.changedTouches[0].clientY-touchY;touchY=null;if(dy<-60)stopIdle()}},{capture:true,passive:true});
+addEventListener('wheel',e=>{if(!idle)return;e.preventDefault();e.stopImmediatePropagation();showWake()},{capture:true,passive:false});
+addEventListener('touchstart',()=>{if(idle)showWake()},{capture:true,passive:true});
 wakeBtn.addEventListener('click',()=>{if(idle)stopIdle()});
 $('bSleep').addEventListener('click',()=>{clearTimeout(idleT);startIdle(true)});
 function startIdle(force){
@@ -710,20 +714,49 @@ function lui(){
   const ls=[...lsel].map(i=>S.links[i]).filter(Boolean),has=ls.length>0;
   segB.forEach(b=>{b.disabled=!has;b.setAttribute('aria-pressed',has&&ls.every(l=>ltype(l)===b.dataset.lt))});
   lW.disabled=!has;if(has&&document.activeElement!==lW){const w=lwid(ls[0]);lW.value=ls.every(l=>lwid(l)===w)?w:''}
-  $('lphint').textContent=has?`${ls.length} line${ls.length>1?'s':''} selected. Shift-click to add more.`:'Click a line to select it; Shift-click to add more.';
+  $('lphint').textContent=has?`${ls.length} line${ls.length>1?'s':''} selected. Esc clears; Esc again finishes.`:'Click a line to select it. Shift adds, Ctrl/⌘ toggles. Drag → for a window, ← for a crossing box.';
 }
 function setLmode(on){
   lmode=on;lsel.clear();sel=null;closePop();document.body.classList.toggle('lmode',on);
   $('bLines').setAttribute('aria-pressed',on);lp.hidden=!on;render(true);if(on)lui();
 }
 $('bLines').addEventListener('click',()=>setLmode(!lmode));
+// Selection works like Rhino: click picks one; Shift adds; Ctrl/⌘ toggles (adds, or removes one already picked);
+// drag left→right for a window (lines fully inside), right→left for a crossing box (lines it touches); Ctrl/⌘ A selects all.
+const sbox=document.createElement('div');sbox.className='sbox';sbox.hidden=true;stage.appendChild(sbox);
+let bx=null;
+function pick(set,mode){if(mode==='add')set.forEach(i=>lsel.add(i));else if(mode==='remove')set.forEach(i=>lsel.delete(i));
+  else if(mode==='toggle')set.forEach(i=>lsel.has(i)?lsel.delete(i):lsel.add(i));else{lsel.clear();set.forEach(i=>lsel.add(i))}}
+const modeOf=e=>e.shiftKey?'add':(e.ctrlKey||e.metaKey)?'toggle':'replace';
 svg.addEventListener('pointerdown',e=>{
   if(!lmode)return;e.stopImmediatePropagation();e.preventDefault();
-  const l=e.target.closest('[data-link]');
-  if(!l){if(!e.shiftKey)lsel.clear()}
-  else{const i=+l.dataset.link;if(e.shiftKey||e.metaKey||e.ctrlKey){lsel.has(i)?lsel.delete(i):lsel.add(i)}else{lsel.clear();lsel.add(i)}}
+  bx={x:e.clientX,y:e.clientY,mode:modeOf(e),link:e.target.closest('[data-link]')};
+  try{svg.setPointerCapture(e.pointerId)}catch(_){}
+},{capture:true});
+svg.addEventListener('pointermove',e=>{
+  if(!lmode||!bx)return;e.stopImmediatePropagation();
+  const st=stage.getBoundingClientRect(),x0=Math.min(bx.x,e.clientX),y0=Math.min(bx.y,e.clientY);
+  if(Math.hypot(e.clientX-bx.x,e.clientY-bx.y)<5&&sbox.hidden)return;
+  sbox.hidden=false;sbox.classList.toggle('cross',e.clientX<bx.x);
+  Object.assign(sbox.style,{left:x0-st.left+'px',top:y0-st.top+'px',width:Math.abs(e.clientX-bx.x)+'px',height:Math.abs(e.clientY-bx.y)+'px'});
+},{capture:true});
+svg.addEventListener('pointerup',e=>{
+  if(!lmode||!bx)return;e.stopImmediatePropagation();
+  const b=bx;bx=null;
+  if(sbox.hidden){ // a click
+    if(b.link)pick([+b.link.dataset.link],b.mode);else if(b.mode==='replace')lsel.clear();
+  }else{
+    sbox.hidden=true;
+    const r={l:Math.min(b.x,e.clientX),r:Math.max(b.x,e.clientX),t:Math.min(b.y,e.clientY),b:Math.max(b.y,e.clientY)},cross=e.clientX<b.x;
+    const inR=p=>p.x>=r.l&&p.x<=r.r&&p.y>=r.t&&p.y<=r.b,hits=[];
+    svg.querySelectorAll('.lhit[data-link]').forEach(p=>{const m=p.getScreenCTM(),L=p.getTotalLength(),N=Math.max(12,Math.min(80,Math.round(L/15)));let any=false,all=true;
+      for(let k=0;k<=N;k++){const q=p.getPointAtLength(L*k/N),pt=new DOMPoint(q.x,q.y).matrixTransform(m);if(inR(pt))any=true;else all=false;if(cross?any:!all)break}
+      if(cross?any:all)hits.push(+p.dataset.link)});
+    pick(hits,b.mode==='replace'?'replace':b.mode==='toggle'?'remove':'add');
+  }
   render(true);lui();
 },{capture:true});
+svg.addEventListener('pointercancel',()=>{bx=null;sbox.hidden=true},{capture:true});
 svg.addEventListener('dblclick',e=>{if(lmode)e.stopImmediatePropagation()},{capture:true});
 segB.forEach(b=>b.addEventListener('click',()=>{if(!lsel.size)return;snap();
   lsel.forEach(i=>{const l=S.links[i];if(l){l.type=b.dataset.lt;delete l.dashed}});render(true);save();lui()}));
@@ -734,7 +767,8 @@ lW.addEventListener('input',()=>{const v=+lW.value;if(!lsel.size||!(v>0))return;
 $('lReset').addEventListener('click',()=>{if(!S.links.length)return;snap();S.links.forEach(l=>{delete l.type;delete l.dashed;delete l.w});render(true);save();lui();status('All lines reset to normal, '+DEFW+' pt')});
 addEventListener('keydown',e=>{
   if(!lmode||e.target===lW)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setLmode(false);return}
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(lsel.size){lsel.clear();render(true);lui()}else setLmode(false);return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();e.stopImmediatePropagation();S.links.forEach((_,i)=>lsel.add(i));render(true);lui();return}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.stopImmediatePropagation();undo();lsel.clear();render(true);lui();return}
   if(e.target.tagName==='BUTTON')return;
   e.stopImmediatePropagation();
@@ -742,52 +776,71 @@ addEventListener('keydown',e=>{
 
 // ---- Example drawing: Extinct birds, five rings, spread round the full circle ----
 const EX=(()=>{
-  // Each ring: [label, the inner actor(s) it links back to, '~' for a dashed (weak or contested) link]
-  const rings=[
-    ['Dodo','Great auk','Labrador duck','Passenger pigeon','Heath hen','Carolina parakeet','Eskimo curlew','Spectacled cormorant','Huia','Stephens Island wren','Kauaʻi ʻōʻō','Moa','Elephant bird','Guadalupe caracara'].map(b=>[b,'c']),
-    [['Introduced rats and pigs','Dodo'],['Sailors hunting for fresh meat','Dodo|Great auk'],['Macaques eating eggs','Dodo'],
-     ['Feather and oil hunters','Great auk'],['Egg and skin collectors','Great auk'],['Mussel beds disappearing','Labrador duck'],
-     ['Market hunters','Passenger pigeon|Labrador duck|Heath hen'],['Forests cleared for farms','Passenger pigeon'],['Nesting colonies raided','Passenger pigeon'],
-     ['Blackhead disease from poultry','Heath hen'],['Wildfire on the last scrubland','Heath hen'],
-     ['Orchard farmers shooting flocks','Carolina parakeet'],['Plume trade','Carolina parakeet|Huia'],
-     ['Spring hunting in the Midwest','Eskimo curlew'],['Prairie ploughed for wheat','Eskimo curlew'],
-     ['Fur traders and sailors','Spectacled cormorant'],['Feathers as status gifts','Huia'],['A lighthouse keeper’s cat','Stephens Island wren'],
-     ['Avian malaria','Kauaʻi ʻōʻō'],['Hurricanes Iwa and Iniki','Kauaʻi ʻōʻō'],['Hunting by first settlers','Moa'],['Forest burning','Moa|Elephant bird'],
-     ['Egg harvesting','Elephant bird'],['Goatherders shooting','Guadalupe caracara'],['Goats stripping the island','Guadalupe caracara']],
-    [['Sailing ships','Sailors hunting for fresh meat'],['Ships’ rats from Dutch fleets','Introduced rats and pigs'],['Rendering pots for oil','Feather and oil hunters'],
-     ['Dealers’ price lists','Egg and skin collectors'],['Shellfish dredging','Mussel beds disappearing'],['Shotguns and nets','Market hunters'],
-     ['Railways to the cities','Market hunters'],['Telegraph tip-offs','Market hunters|Nesting colonies raided'],['Ice-packed barrels','Market hunters'],
-     ['Steel ploughs','Forests cleared for farms|Prairie ploughed for wheat'],['Poultry farms','Blackhead disease from poultry'],['Fruit orchards','Orchard farmers shooting flocks'],
-     ['Milliners’ workshops','Plume trade'],['Mosquitoes arriving by ship (1826)','Avian malaria'],['Lighthouse built (1894)','A lighthouse keeper’s cat'],
-     ['Cane plantations','Forest burning'],['Waka canoes','Hunting by first settlers'],['Rice paddies and cattle','Egg harvesting|Forest burning'],
-     ['Ranching on the island','Goats stripping the island'],['Trading posts','Fur traders and sailors'],['Bounties paid for raptors','Goatherders shooting'],
-     ['Taxidermists','Feathers as status gifts'],['Game wagons','Spring hunting in the Midwest'],['Fire-break roads','Wildfire on the last scrubland']],
-    [['Ship logbooks','Sailing ships'],['Savery’s dodo paintings','Sailing ships~'],['Museum drawers of skins','Dealers’ price lists'],
-     ['Last pair killed on Eldey (1844)','Dealers’ price lists'],['Audubon’s Birds of America','Shotguns and nets'],['Martha, the last pigeon (1914)','Railways to the cities'],
-     ['Commodity price columns','Telegraph tip-offs'],['Freight receipts','Ice-packed barrels'],['Heath hen reserve (1908)','Poultry farms~|Fire-break roads'],
-     ['Lacey Act (1900)','Milliners’ workshops~'],['Migratory Bird Treaty (1918)','Milliners’ workshops~|Game wagons'],['Plumage League petitions','Milliners’ workshops'],
-     ['IUCN Red List','Mosquitoes arriving by ship (1826)'],['Recording of the last ʻōʻō song','Mosquitoes arriving by ship (1826)'],
-     ['Rothschild’s specimen purchases','Lighthouse built (1894)'],['Colonial land titles','Cane plantations'],['Midden excavations','Waka canoes'],
-     ['Eggshell fragments in dunes','Rice paddies and cattle'],['Mexican land grants','Ranching on the island'],['Bounty records','Bounties paid for raptors'],
-     ['Company trading ledgers','Trading posts'],['Huia skins in collections','Taxidermists'],['Crop damage complaints','Fruit orchards'],
-     ['Last confirmed sighting (1963)','Steel ploughs~']],
+  // Bird → [pressure → [things that carried it]]. Names that repeat are one shared actor.
+  const T=[
+    ['Dodo',[['Introduced rats and pigs',['Ships’ rats from Dutch fleets','Pig pens on ships']],['Sailors hunting for fresh meat',['Sailing ships','Ship provision lists']],['Macaques eating eggs',['Monkeys brought by traders']],['Ebony logging',['Dutch East India Company post','Axes and sawpits']]]],
+    ['Great auk',[['Feather and oil hunters',['Rendering pots for oil','Feather mattress makers']],['Egg and skin collectors',['Dealers’ price lists','Specimen jars']],['Sailors hunting for fresh meat',['Sailing ships']],['Volcanic eruption at Geirfuglasker (1830)',['Colony forced onto Eldey']]]],
+    ['Labrador duck',[['Mussel beds disappearing',['Shellfish dredging','Harbour pollution']],['Market hunters',['Ice-packed barrels']],['Down hunting in Labrador',['Down feather markets']]]],
+    ['Passenger pigeon',[['Market hunters',['Shotguns and nets','Railways to the cities','Telegraph tip-offs','Ice-packed barrels']],['Forests cleared for farms',['Steel ploughs','Timber mills']],['Nesting colonies raided',['Sulphur pots under roosts','Stool pigeons as decoys']],['Trap-shooting contests',['Shooting club rules']]]],
+    ['Heath hen',[['Blackhead disease from poultry',['Poultry farms','Domestic turkeys']],['Wildfire on the last scrubland',['Fire-break roads']],['Hunting for city tables',['Game dealers']],['Feral cats',['Summer cottages']]]],
+    ['Carolina parakeet',[['Orchard farmers shooting flocks',['Fruit orchards']],['Plume trade',['Milliners’ workshops','Feather auction houses']],['Pet bird trade',['Bird cages']],['Honeybees taking nest hollows',['Imported hives']]]],
+    ['Eskimo curlew',[['Spring hunting in the Midwest',['Game wagons','Shell cartridges']],['Prairie ploughed for wheat',['Steel ploughs']],['Grasshoppers vanishing',['Prairie fires suppressed']]]],
+    ['Spectacled cormorant',[['Fur traders and sailors',['Trading posts','Fur seal boats']],['Island hunting for food',['Bering expedition crews']]]],
+    ['Huia',[['Plume trade',['Taxidermists']],['Feathers as status gifts',['Royal visit of 1901']],['Forest cleared for pasture',['Sheep stations']],['Introduced stoats',['Stoats released against rabbits']]]],
+    ['Stephens Island wren',[['A lighthouse keeper’s cat',['Lighthouse built (1894)']],['Forest cut around the light',['Firewood cutting']],['Skins sold to collectors',['Skins sent by post']]]],
+    ['Kauaʻi ʻōʻō',[['Avian malaria',['Mosquitoes arriving by ship (1826)']],['Hurricanes Iwa and Iniki',['Storm-damaged forest']],['Feral pigs',['Pig wallows breeding mosquitoes']]]],
+    ['Hawaiʻi ʻōʻō',[['Feather harvesting for cloaks',['Featherwork capes']],['Avian malaria',['Mosquitoes arriving by ship (1826)']],['Forest cleared for plantations',['Cane plantations','Cattle ranches']]]],
+    ['Poʻouli',[['Avian malaria',['Pig wallows breeding mosquitoes']],['Feral pigs',['Hunting dogs']],['Native snails disappearing',['Rats eating snails','Predatory snails introduced']]]],
+    ['Laughing owl',[['Introduced stoats',['Stoats released against rabbits']],['Feral cats',['Settlers’ farms']],['Native rats disappearing',['Ship rats spreading inland']]]],
+    ['Moa',[['Hunting by first settlers',['Waka canoes','Stone adzes']],['Forest burning',['Fire-stick clearing']],['Kurī dogs',['Village middens']]]],
+    ['Elephant bird',[['Egg harvesting',['Eggshell vessels']],['Forest burning',['Fire-stick clearing']],['Cattle grazing',['Zebu herds']]]],
+    ['Guadalupe caracara',[['Goatherders shooting',['Bounties paid for raptors','Rifles']],['Goats stripping the island',['Ranching on the island']],['Poison bait',['Strychnine baits']]]],
+    ['Bachman’s warbler',[['Canebrakes cleared',['Rice and cotton fields']],['Swamp forests logged',['Logging railroads']],['Migrants hitting lighthouses',['Lighthouse lamps']]]],
+    ['Pink-headed duck',[['Wetlands drained',['Irrigation canals']],['Sport hunting',['Shikar parties']],['Live birds caught for aviaries',['Bird markets in Calcutta']]]],
+    ['Atitlán grebe',[['Introduced black bass',['Sport-fishing stocking']],['Reed beds cut',['Lakeside hotels']],['Earthquake lowering the lake (1976)',['Cracked lake bed']]]]];
+  const outer=[
+    [['Ship logbooks','Sailing ships'],['Savery’s dodo paintings','Sailing ships'],['Museum drawers of skins','Dealers’ price lists|Specimen jars'],
+     ['Last pair killed on Eldey (1844)','Colony forced onto Eldey|Dealers’ price lists'],['Audubon’s Birds of America','Shotguns and nets'],['Martha, the last pigeon (1914)','Railways to the cities'],
+     ['Commodity price columns','Telegraph tip-offs'],['Freight receipts','Ice-packed barrels'],['Heath hen reserve (1908)','Poultry farms|Fire-break roads'],
+     ['Lacey Act (1900)','Milliners’ workshops'],['Migratory Bird Treaty (1918)','Milliners’ workshops|Game wagons'],['Plumage League petitions','Feather auction houses'],
+     ['IUCN Red List','Mosquitoes arriving by ship (1826)'],['Recording of the last ʻōʻō song','Storm-damaged forest'],
+     ['Rothschild’s specimen purchases','Skins sent by post'],['Colonial land titles','Cane plantations|Sheep stations'],['Midden excavations','Village middens|Stone adzes'],
+     ['Eggshell fragments in dunes','Eggshell vessels'],['Mexican land grants','Ranching on the island'],['Bounty records','Bounties paid for raptors'],
+     ['Company trading ledgers','Trading posts|Dutch East India Company post'],['Huia skins in collections','Taxidermists'],['Crop damage complaints','Fruit orchards'],
+     ['Last confirmed sighting (1963)','Steel ploughs']],
     [['Colonial trade routes','Ship logbooks|Colonial land titles|Company trading ledgers'],['Art and memory','Savery’s dodo paintings'],
      ['Taxonomy and natural history','Museum drawers of skins|Audubon’s Birds of America'],['Collectors’ prestige economy','Rothschild’s specimen purchases|Last pair killed on Eldey (1844)'],
      ['Urban appetite for cheap meat','Freight receipts|Commodity price columns'],['The idea of extinction itself','Martha, the last pigeon (1914)'],
-     ['Conservation movement','Migratory Bird Treaty (1918)|Heath hen reserve (1908)|IUCN Red List~'],['Victorian fashion','Plumage League petitions|Lacey Act (1900)~'],
+     ['Conservation movement','Migratory Bird Treaty (1918)|Heath hen reserve (1908)|IUCN Red List'],['Victorian fashion','Plumage League petitions|Lacey Act (1900)'],
      ['Sound archives','Recording of the last ʻōʻō song'],['Archaeology','Midden excavations|Eggshell fragments in dunes'],
-     ['Island ecology','Mexican land grants'],['Predator control policy','Bounty records'],['De-extinction projects','Huia skins in collections~'],
+     ['Island ecology','Mexican land grants'],['Predator control policy','Bounty records'],['De-extinction projects','Huia skins in collections'],
      ['Industrial agriculture','Crop damage complaints|Last confirmed sighting (1963)'],['Endangered species law','IUCN Red List'],['Settler colonialism','Company trading ledgers']]];
-  const words=[],id={'c':'c'},links=[];let n=1;
-  rings.forEach((r,i)=>r.forEach(([label],j)=>{const w={id:'w'+n++,ring:i+1,ord:j,anc:90,ang:90,label};words.push(w);id[label]=w.id}));
-  rings.forEach(r=>r.forEach(([label,ps])=>ps.split('|').forEach(p=>{const d=p.endsWith('~'),q=d?p.slice(0,-1):p;
-    if(id[q]&&id[label])links.push({a:id[q],b:id[label],...(d?{dashed:true}:{})})})));
+  const words=[],id={},links=[],seen=new Set();let n=1;
+  const word=(ring,label)=>{if(id[label])return id[label];const w={id:'w'+n++,ring,ord:words.filter(x=>x.ring===ring).length,anc:90,ang:90,label};words.push(w);return id[label]=w.id};
+  const link=(a,b)=>{const k=a+'>'+b;if(a&&b&&!seen.has(k)){seen.add(k);links.push({a,b})}};
+  for(const[bird,ps]of T){const b=word(1,bird);link('c',b);
+    for(const[p,ds]of ps){const pw=word(2,p);link(b,pw);for(const d of ds)link(pw,word(3,d))}}
+  outer.forEach((r,k)=>r.forEach(([label,par])=>{const w=word(4+k,label);par.split('|').forEach(p=>link(id[p],w))}));
   return{center:'Extinct birds',rings:5,words,links,seq:n,spread:{1:true},vrot:0};
 })();
+// While the example is open, a Close button (top left, or Esc) puts back the drawing you had before.
+const XB='ant-rings-before-example';
+function exOpen(){try{return localStorage.getItem(XB)!=null}catch(_){return false}}
+function exUI(){const o=exOpen()&&!demoOn;$('bExClose').hidden=!o;document.body.classList.toggle('exOpen',o)}
+function dropEx(){try{localStorage.removeItem(XB)}catch(_){}exUI()}
 function openExample(){
-  if(demoOn)endDemo();snap();S=JSON.parse(JSON.stringify(EX));sel=null;closePop();
-  rotShown=rotTarget=0;V={z:1,ox:0,oy:0};commit();showV();status('Opened the example (Undo to go back)');
+  if(demoOn)endDemo();if(lmode)setLmode(false);
+  if(!exOpen())try{localStorage.setItem(XB,JSON.stringify(S))}catch(_){}
+  snap();S=JSON.parse(JSON.stringify(EX));sel=null;closePop();
+  rotShown=rotTarget=0;V={z:1,ox:0,oy:0};commit();showV();exUI();status('Opened the example');
 }
+function closeExample(){
+  let b=null;try{b=JSON.parse(localStorage.getItem(XB))}catch(_){}
+  if(lmode)setLmode(false);snap();S=b&&Array.isArray(b.words)?b:{center:'Your topic',rings:3,words:[],links:[],seq:1};
+  sel=null;closePop();rotShown=rotTarget=+S.vrot||0;V={z:1,ox:0,oy:0};commit();showV();dropEx();status('Closed the example');
+}
+$('bExClose').addEventListener('click',closeExample);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&exOpen()&&!demoOn&&!idle&&!lmode&&!sel&&pop.hidden&&!$('help').classList.contains('open')){e.preventDefault();closeExample()}});
 $('bEx').addEventListener('click',()=>{$('help').classList.remove('open');openExample()});
 if(location.hash==='#example')S=JSON.parse(JSON.stringify(EX));
 
@@ -816,7 +869,7 @@ function endDemo(){
   demoOn=false;demoEl.hidden=true;document.body.classList.remove('demo');cap.textContent='';
   if(idle)stopIdle();
   if(demoBack){S=JSON.parse(demoBack.S);V=demoBack.V;sel=null;demoBack=null}
-  rotShown=rotTarget=+S.vrot||0;const v=V;render();V=v;applyView();showV();poke();
+  rotShown=rotTarget=+S.vrot||0;const v=V;render();V=v;applyView();showV();poke();exUI();
 }
 $('demoSkip').addEventListener('click',endDemo);
 addEventListener('keydown',e=>{if(demoOn&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();endDemo()}},{capture:true});
@@ -829,6 +882,7 @@ $('wDemo').addEventListener('click',()=>{seen();playDemo()});
 $('wEx').addEventListener('click',()=>{seen();$('welcome').hidden=true;openExample()});
 $('wBlank').addEventListener('click',()=>{seen();$('welcome').hidden=true});
 
+exUI();
 poke();
 render();
 if(firstVisit&&!welcomed&&location.hash!=='#example')$('welcome').hidden=false;
