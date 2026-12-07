@@ -52,16 +52,45 @@ main{flex:1;display:flex;min-height:0}
 .hp h2{font-size:15px;margin:0 0 8px}
 .hp dl{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:7px 12px;margin:0;font-size:13px;line-height:1.35}
 .hp dt{font-weight:700}.hp dd{margin:0;color:var(--mute)}
+.hpb{display:flex;gap:6px;margin:0 0 12px}.hpb button{min-height:32px;font-size:13px;padding:0 10px}
+#demo{position:absolute;inset:0;z-index:15;pointer-events:none}#demo button{pointer-events:auto}
+#demo[hidden],#welcome[hidden]{display:none}
+body.demo #hint,body.demo .sel{display:none}
+#demoCap{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);margin:0;max-width:90%;width:max-content;text-align:center;font-size:16px;font-weight:700;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px}
+#demoSkip{position:absolute;right:76px;top:12px;min-height:34px}
+@keyframes tap{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+#welcome{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.35);padding:16px}
+.wcard{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:440px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.wcard h2{margin:0 0 8px;font-size:20px}.wcard p{margin:0 0 16px;color:var(--mute);font-size:14px;line-height:1.5}
+.wb{display:flex;flex-direction:column;gap:8px}.wb .ok{background:var(--acc);color:var(--accInk);border-color:var(--accInk)}
+/* Line-type editing: only lines respond */
+.lpanel{position:absolute;top:0;left:0;z-index:6;display:flex;flex-direction:column;gap:8px;width:250px;padding:10px;background:var(--bg);border:1px solid var(--line);border-inline-start:3px solid var(--acc);border-radius:8px}
+.lpanel[hidden]{display:none}
+.lph{margin:0;font-size:12px;color:var(--mute)}
+.seg{display:flex;gap:4px}.seg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;padding:4px 2px;font-size:12px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lw{display:flex;align-items:center;gap:6px;font-size:13px}
+.lw input{width:72px;font:15px Helvetica,"Helvetica Neue",Arial,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.lpanel button:disabled,.lw input:disabled{opacity:.4}
+.lreset{min-height:34px}
+body.lmode .node,body.lmode .rhit{pointer-events:none}
+body.lmode .lhit{cursor:pointer}
+body.lmode .lhit:hover{stroke:var(--acc);stroke-opacity:.35}
+.lsel{fill:none;stroke:var(--acc);stroke-opacity:.55;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+body.idle .lpanel{opacity:0;pointer-events:none}
 /* Idle preview: only the drawing shows while nobody is using the page */
 header,.bar,.dial,#help,#credit,#hint,.sel{transition:opacity .8s ease}
 body.idle header,body.idle .bar,body.idle .dial,body.idle #help,body.idle #credit,body.idle #hint,body.idle .sel,body.idle .pop{opacity:0;pointer-events:none}
-body.idle{cursor:none}
+body.idle header,body.idle .bar{display:none}
+body.idle #board{pointer-events:none}
+body.idle{cursor:none}body.idle.showWake{cursor:default}
+#wake{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);z-index:20;display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;min-height:0;padding:10px 18px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+body.idle.showWake #wake{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:no-preference){body.idle.showWake #wake svg{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
 #credit{position:absolute;left:max(4vw,16px);bottom:22px;margin:0;font-size:13px;color:var(--mute);pointer-events:none;z-index:4}
 #hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-size:14px;color:var(--mute);background:var(--bg);padding:4px 10px;border-radius:6px;pointer-events:none}
 .ring{fill:none;stroke:var(--ring);stroke-width:1;vector-effect:non-scaling-stroke}
 .lnk{fill:none;stroke:var(--lnk);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.lnk.dash{stroke-dasharray:5 4}
-.lnk.on{stroke-width:2.6}
 .lhit{fill:none;stroke:transparent;stroke-width:14;vector-effect:non-scaling-stroke;cursor:pointer}
 .tmp{fill:none;stroke:var(--lnk);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke;pointer-events:none}
 .hit{fill:transparent;cursor:crosshair}.thit{fill:transparent}.lbl,.thit{cursor:grab}
@@ -104,9 +133,11 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
   </div>
   <div class="grp end">
     <span id="status" role="status" aria-live="polite"></span>
+    <button id="bSleep" title="Hide the controls and let the drawing play">Sleep</button>
     <button id="bSave">Save</button>
     <button id="bOpen">Open</button>
     <input id="fOpen" type="file" accept=".json,application/json" hidden>
+    <button id="bLines" aria-pressed="false">Edit line type</button>
     <button id="bFit">Fit view</button>
     <button id="bUndo">Undo</button>
     <button id="bCopy">Copy SVG</button>
@@ -120,13 +151,26 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
     <button id="bDash">Make dashed</button>
     <button id="bDel">Delete</button>
   </div>
+    <div id="lpanel" class="lpanel" hidden>
+      <p class="lph" id="lphint">Click a line to select it; Shift-click to add more.</p>
+      <div class="seg" role="group" aria-label="Line type">
+        <button type="button" data-lt="solid" title="Normal line"><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="2"/></svg>Normal</button>
+        <button type="button" data-lt="dashed" title="Dashed line"><svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/></svg>Dashed</button>
+        <button type="button" data-lt="dotted" title="Dotted line"><svg width="34" height="10" aria-hidden="true"><line x1="3" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="2.4" stroke-dasharray="0 5" stroke-linecap="round"/></svg>Dotted</button>
+      </div>
+      <label class="lw">Thickness <input id="lW" type="number" min="0.25" max="10" step="0.25" value="0.75" inputmode="decimal"> pt</label>
+      <button type="button" id="lReset" class="lreset">Reset all</button>
+    </div>
     <svg id="board" viewBox="0 0 1000 1000" aria-label="Rings with actants and links"></svg>
     <div class="dial"><label for="vrot">Rotate</label><button id="vUp" class="varr" aria-label="Turn anticlockwise one degree" title="Press or hold">▲</button><div class="vtrack"><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV" for="vrot">0°</output></div><button id="vDn" class="varr" aria-label="Turn clockwise one degree" title="Press or hold">▼</button></div>
     <div id="help">
-      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Leave it alone</dt><dd>After 30 seconds the controls hide and the drawing plays itself; move or touch to return.</dd></dl></div>
+      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><div class="hpb"><button id="bDemo" type="button">▶ Show video</button><button id="bEx" type="button">Open example</button></div><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>▶ Show video</dt><dd>A 25-second preview of the example playing itself, with tips on how to use the page. Skip or Esc ends it; your own drawing is untouched.</dd><dt>Open example</dt><dd>Load a full drawing on extinct birds, about 100 actors on 5 rings, to explore (Undo brings yours back).</dd><dt>Sleep (button)</dt><dd>Go to sleep mode straight away.</dd><dt>Edit line type</dt><dd>Only the lines can be clicked (zoom, pan and Rotate still work). Click a line, or Shift-click several, then choose Normal, Dashed or Dotted and set the thickness in pt. Reset all makes every line normal again. Press the button again or Esc to finish.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Sleep</dt><dd>Hide everything but the drawing, which fills the screen, turns, zooms in and out, and redraws itself. It also starts by itself after 30 seconds untouched. To wake it, move the mouse and press the arrow, swipe up, or press Esc.</dd></dl></div>
       <button id="bHelp" class="qbtn" aria-expanded="false" aria-controls="helpPanel" title="Instructions">?</button>
     </div>
     <p id="credit">Created by Kyuwon Park</p>
+    <div id="demo" hidden><p id="demoCap" aria-live="polite"></p><button id="demoSkip" type="button">Skip</button></div>
+    <div id="welcome" hidden><div class="wcard" role="dialog" aria-labelledby="wT"><h2 id="wT">Welcome</h2><p>Sketch the network around a topic, the way actor-network theory does: your topic in the middle, the people and things that act on it round it, ring by ring, and lines for how they connect.</p><div class="wb"><button id="wDemo" class="ok">▶ Watch a preview (25 s)</button><button id="wEx">Open the example: Extinct birds</button><button id="wBlank">Start blank</button></div></div></div>
+    <button id="wake" aria-label="Wake up: show the controls again"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Swipe up or press Esc</span></button>
     <p id="hint">Double-click the centre to name your topic, then double-click a ring to add your first word</p>
     <form id="pop" class="pop" hidden>
       <label id="popL" for="popIn">Add word</label>
@@ -145,15 +189,24 @@ const KEY='ant-rings-v1',C=0,FMAX=15,FMIN=6,GAP=36,MINGAP=80;
 const FONT='Helvetica, "Helvetica Neue", Arial, sans-serif';
 const mctx=document.createElement('canvas').getContext('2d');
 function tw(t,size,bold){mctx.font=`${bold?'700 ':''}${size}px ${FONT}`;return mctx.measureText(t).width}
+// Long labels (sentences) wrap onto two lines at the space nearest the middle, so rings stay compact.
+function lines(t){t=String(t);if(t.length<=18||!t.includes(' '))return[t];
+  const m=t.length/2;let best=-1;for(let i=0;i<t.length;i++)if(t[i]===' '&&(best<0||Math.abs(i-m)<Math.abs(best-m)))best=i;
+  return[t.slice(0,best),t.slice(best+1)]}
+const lw=(t,fs)=>Math.max(...lines(t).map(x=>tw(x,fs)));
+function ltext(t,x,fs,extra=''){const ls=lines(t);
+  if(ls.length<2)return`<text ${extra} x="${x}" dy="0.35em" font-size="${fs.toFixed(1)}">${esc(t)}</text>`;
+  return`<text ${extra} x="${x}" font-size="${fs.toFixed(1)}"><tspan x="${x}" dy="-0.22em">${esc(ls[0])}</tspan><tspan x="${x}" dy="1.15em">${esc(ls[1])}</tspan></text>`}
 let L={r:[0],f:[0],E:500},V={z:1,ox:0,oy:0};
 function applyView(){const w=2*L.E/V.z;svg.setAttribute('viewBox',`${(V.ox-w/2).toFixed(2)} ${(V.oy-w/2).toFixed(2)} ${w.toFixed(2)} ${w.toFixed(2)}`)}
 const $=id=>document.getElementById(id);
 const svg=$('board'),stage=$('stage'),pop=$('pop'),inp=$('popIn');
+const firstVisit=!load();let demoOn=false;
 let S=load()||{center:'Your topic',rings:3,words:[],links:[],seq:1};
-let lastLinkTo='',hist=[],sel=null,drag=null,popCtx=null,lastTap={id:null,t:0},clearArm=0;
+let lmode=false,lsel=new Set(),lastLinkTo='',hist=[],sel=null,drag=null,popCtx=null,lastTap={id:null,t:0},clearArm=0;
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.words)&&Array.isArray(s.links))return s}catch(e){}return null}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(demoOn)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function snap(){hist.push(JSON.stringify(S));if(hist.length>100)hist.shift()}
 function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());sel=null;closePop();commit()}
 function commit(){render();save()}
@@ -162,7 +215,7 @@ const norm=a=>((a%360)+360)%360;
 function R(i){return L.r[i]||0}
 // Rings grow to fit the longest label inside them; crowded rings get smaller text.
 // Each line gets its own lane in the gap just inside the outer ring it reaches, so lines never share a track.
-const LANE=11,SEP=5,PAL=['#e4572e','#2a9d8f','#e9a800','#4c6ef5','#c2185b','#5aa02c','#8e5cc9','#f07c3a','#1b98c9','#b5651d'];
+const LANE=8,SEP=5,PAL=['#e4572e','#2a9d8f','#e9a800','#4c6ef5','#c2185b','#5aa02c','#8e5cc9','#f07c3a','#1b98c9','#b5651d'];
 let LN=new Map(),COL=new Map(),OFF=new Map();
 const W=id=>S.words.find(w=>w.id===id);
 // The "source" of a line: the inner word, or for two words on the same ring, the one with more lines (the hub),
@@ -193,6 +246,11 @@ function offsets(){
   }
 }
 const colorOf=l=>COL.get(innerOf(l))||'#2f6f86';
+// Line style: type 'solid' | 'dashed' | 'dotted' and thickness in points (0.75 pt = the default 1 px line).
+const DEFW=0.75,ltype=l=>l.type||(l.dashed?'dashed':'solid'),lwid=l=>+l.w>0?+l.w:DEFW;
+function dashOf(l,unit=1){const w=lwid(l)*unit,t=ltype(l);
+  return t==='dashed'?`${(5+w*2).toFixed(2)} ${(4+w*1.5).toFixed(2)}`:t==='dotted'?`0 ${(2.2+w*2.2).toFixed(2)}`:''}
+function lstyle(l){const d=dashOf(l,4/3);return`stroke:${colorOf(l)};stroke-width:${(lwid(l)*4/3).toFixed(2)}px${d?`;stroke-dasharray:${d};stroke-linecap:${ltype(l)==='dotted'?'round':'butt'}`:''}`}
 function layout(){
   const n=S.rings,r=[0],f=[0];let ext=0;const cnt=routes();
   for(let i=1;i<=n;i++)f[i]=FMAX;
@@ -202,8 +260,8 @@ function layout(){
       r[i]=cur;
       const ws=S.words.filter(w=>w.ring===i);
       const step=stack(i,cur);
-      f[i]=ws.length>1?Math.max(FMIN,Math.min(FMAX,cur*step*Math.PI/180*.85)):FMAX;
-      const maxW=ws.reduce((m,w)=>Math.max(m,tw(w.label,f[i])),0);
+      f[i]=ws.length>1?Math.max(FMIN,Math.min(FMAX,cur*step*Math.PI/180*.85/(ws.some(w=>lines(w.label).length>1)?1.9:1))):FMAX;
+      const maxW=ws.reduce((m,w)=>Math.max(m,lw(w.label,f[i])),0);
       ext=cur+(maxW?maxW+10:0);
       cur+=Math.max(MINGAP,(maxW?maxW+10:0)+Math.max(GAP,22+(cnt[i+1]||0)*LANE));
     }
@@ -220,7 +278,7 @@ const compass=(i,ang)=>norm(Math.round((ang-(baseOf(i)-90))/90)*90);
 const cmean=a=>{let x=0,y=0;for(const v of a){x+=Math.cos(v*Math.PI/180);y+=Math.sin(v*Math.PI/180)}return Math.atan2(y,x)*180/Math.PI};
 function stack(i,r){
   const ws=S.words.filter(w=>w.ring===i).sort((x,y)=>x.ord-y.ord),n=ws.length,base=baseOf(i),sp=S.spread&&S.spread[i];
-  const step=n>1?(sp?360/n:Math.min(360/n,SP/r*180/Math.PI)):0;
+  const two=ws.some(w=>lines(w.label).length>1),step=n>1?(sp?360/n:Math.min(360/n,SP*(two?1.8:1)/r*180/Math.PI)):0;
   ws.forEach((w,j)=>{w.ord=j;if(w.anc==null)w.anc=90});
   // A word linked to words on inner rings sits at the same angle as them (the average if several).
   const want=ws.map(w=>{const a=[];for(const l of S.links){const o=l.a===w.id?W(l.b):l.b===w.id?W(l.a):null;if(o&&o.ring<i)a.push(o.ang)}return a.length?cmean(a):null});
@@ -249,7 +307,7 @@ function curve(l){
   const oa=a===l.a?o.a:o.b,ob=a===l.a?o.b:o.a;
   const A=aa+oa/Rm*180/Math.PI,B=ab+ob/Rm*180/Math.PI,d=((B-A+540)%360)-180;
   // The inner word's line starts past the end of its text, so it never runs through the label.
-  const tail=w=>Math.min(R(w.ring)+9+tw(w.label,L.f[w.ring]||FMAX)+5,Rm-2);
+  const tail=w=>Math.min(R(w.ring)+9+lw(w.label,L.f[w.ring]||FMAX)+5,Rm-2);
   const startP=ra<rb?[pt(A,tail(wa))]:[pt(aa,ra-4.5),pt(A,ra-9)];
   const endP=rb<ra?[pt(B,tail(wb))]:[pt(B,rb-9),pt(ab,rb-4.5)];
   return`M${P(startP[0])}${startP.slice(1).map(p=>'L'+P(p)).join('')}L${P(pt(A,Rm))}A${f(Rm)} ${f(Rm)} 0 0 ${d>0?1:0} ${P(pt(B,Rm))}${endP.map(p=>'L'+P(p)).join('')}`;
@@ -261,10 +319,10 @@ function render(keep){
   const k=(L.E/500/V.z).toFixed(3);
   let h='';
   for(let i=1;i<=S.rings;i++)h+=`<circle class="ring" cx="${C}" cy="${C}" r="${R(i)}"/><circle class="rhit" data-ring="${i}" cx="${C}" cy="${C}" r="${R(i)}"><title>Double-click to add a word to ring ${i}</title></circle>`;
-  S.links.forEach((l,i)=>{const on=sel&&sel.t==='l'&&sel.i===i,d=curve(l);h+=`<path class="lnk${l.dashed?' dash':''}${on?' on':''}" style="stroke:${colorOf(l)}" d="${d}"/><path class="lhit" data-link="${i}" d="${d}"/>`});
+  S.links.forEach((l,i)=>{const on=(sel&&sel.t==='l'&&sel.i===i)||(lmode&&lsel.has(i)),d=curve(l);h+=`${on?`<path class="lsel" d="${d}" style="stroke-width:${(lwid(l)*4/3+6).toFixed(1)}px"/>`:''}<path class="lnk" style="${lstyle(l)}" d="${d}"/><path class="lhit" data-link="${i}" d="${d}"/>`});
   h+='<path id="tmp" class="tmp" d=""/>';
   for(const w of S.words){const g=geom(w),on=sel&&sel.t==='n'&&sel.id===w.id;
-    h+=`<g class="node${on?' on':''}" data-node="${w.id}" transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><rect class="thit" x="${g.dx-2}" y="${(-g.fs*.65).toFixed(1)}" width="${(tw(w.label,g.fs)+4).toFixed(1)}" height="${(g.fs*1.3).toFixed(1)}"/><circle class="hit" r="${(9*k).toFixed(1)}"/><circle class="dot" r="4.5"/><text class="lbl" x="${g.dx}" dy="0.35em" font-size="${g.fs.toFixed(1)}" text-anchor="${g.left?'end':'start'}">${esc(w.label)}</text></g>`}
+    h+=`<g class="node${on?' on':''}" data-node="${w.id}" transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><rect class="thit" x="${g.dx-2}" y="${(-g.fs*(lines(w.label).length>1?1.25:.65)).toFixed(1)}" width="${(lw(w.label,g.fs)+4).toFixed(1)}" height="${(g.fs*(lines(w.label).length>1?2.5:1.3)).toFixed(1)}"/><circle class="hit" r="${(9*k).toFixed(1)}"/><circle class="dot" r="4.5"/>${ltext(w.label,g.dx,g.fs,'class="lbl"')}</g>`}
   const con=sel&&sel.t==='n'&&sel.id==='c';
   h+=`<g id="cg" class="node${con?' on':''}" data-node="c" transform="translate(${C} ${C}) rotate(${(-rotShown).toFixed(2)})"><circle class="hit" r="20"/><circle class="cdot" r="7"/><text class="clbl" y="-18" text-anchor="middle">${esc(S.center)}</text></g>`;
   svg.innerHTML=`<g id="rotg" transform="rotate(${rotShown.toFixed(2)})">${h}</g>`;
@@ -282,7 +340,7 @@ function ui(){
     $('bRename').hidden=sel.t!=='n';
     $('bDash').hidden=sel.t!=='l';
     $('bDel').hidden=sel.t==='n'&&sel.id==='c';
-    if(sel.t==='l')$('bDash').textContent=S.links[sel.i].dashed?'Make solid':'Make dashed';
+    if(sel.t==='l')$('bDash').textContent=ltype(S.links[sel.i])==='solid'?'Make dashed':'Make solid';
   }
 }
 
@@ -446,7 +504,7 @@ document.addEventListener('keydown',e=>{
 $('rPlus').addEventListener('click',()=>{if(S.rings>=8)return;snap();S.rings++;commit()});
 $('rMinus').addEventListener('click',()=>{if(S.rings<=1||S.words.some(w=>w.ring===S.rings))return;snap();S.rings--;commit()});
 $('bRename').addEventListener('click',()=>{if(sel&&sel.t==='n')openRename(sel.id)});
-$('bDash').addEventListener('click',()=>{if(sel&&sel.t==='l'&&S.links[sel.i]){snap();S.links[sel.i].dashed=!S.links[sel.i].dashed;commit()}});
+$('bDash').addEventListener('click',()=>{const l=sel&&sel.t==='l'&&S.links[sel.i];if(l){snap();l.type=ltype(l)==='solid'?'dashed':'solid';delete l.dashed;commit()}});
 $('bDel').addEventListener('click',delSel);
 $('bUndo').addEventListener('click',undo);
 
@@ -482,8 +540,8 @@ function exportSVG(){
   const ink='#141414',ring='#bdbdbd',lnk='#2f6f86',E=L.E;
   let h=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-E} ${-E} ${2*E} ${2*E}" width="${2*E}" height="${2*E}" font-family="Helvetica, Arial, sans-serif">`;
   for(let i=1;i<=S.rings;i++)h+=`<circle cx="${C}" cy="${C}" r="${R(i)}" fill="none" stroke="${ring}" stroke-width="0.75"/>`;
-  for(const l of S.links)h+=`<path d="${curve(l)}" fill="none" stroke="${colorOf(l)}" stroke-width="0.6" stroke-linejoin="round"${l.dashed?' stroke-dasharray="5 4"':''}/>`;
-  for(const w of S.words){const g=geom(w);h+=`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><circle r="4.5" fill="#fff" stroke="${ink}" stroke-width="0.75"/><text x="${g.dx}" dy="0.35em" font-size="${g.fs.toFixed(1)}" fill="${ink}" text-anchor="${g.left?'end':'start'}">${esc(w.label)}</text></g>`}
+  for(const l of S.links){const d=dashOf(l);h+=`<path d="${curve(l)}" fill="none" stroke="${colorOf(l)}" stroke-width="${lwid(l)}" stroke-linejoin="round"${d?` stroke-dasharray="${d}"${ltype(l)==='dotted'?' stroke-linecap="round"':''}`:''}/>`}
+  for(const w of S.words){const g=geom(w);h+=`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><circle r="4.5" fill="#fff" stroke="${ink}" stroke-width="0.75"/>${ltext(w.label,g.dx,g.fs,`fill="${ink}"`)}</g>`}
   h+=`<circle cx="${C}" cy="${C}" r="7" fill="${ink}"/><text x="${C}" y="${C-18}" font-size="19" font-weight="700" fill="${ink}" text-anchor="middle">${esc(S.center)}</text>`;
   return h+'</svg>';
 }
@@ -565,29 +623,63 @@ showV();
 $('bHelp').addEventListener('click',()=>{const o=$('help').classList.toggle('open');$('bHelp').setAttribute('aria-expanded',o)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('help').classList.contains('open')){$('help').classList.remove('open');$('bHelp').setAttribute('aria-expanded',false)}});
 
-// Idle preview: after 20 s with no input the controls fade, the drawing turns slowly and
-// its words and lines appear and connect one by one, on a loop. Any input brings everything back.
+// Sleep mode: after 30 s with no input (or the Sleep button) the controls go and the drawing
+// fills the screen, turns slowly, zooms in and out on its words, and its words and lines
+// appear and connect one by one. Only the swipe-up arrow, a swipe up, or Esc wakes it.
 const IDLE_MS=30000,reduceM=matchMedia('(prefers-reduced-motion: reduce)');
-let idleT=0,idle=false,idleRAF=0,idleTimers=[];
-function poke(){if(idle)stopIdle();clearTimeout(idleT);idleT=setTimeout(startIdle,IDLE_MS)}
+let idleT=0,idle=false,idleRAF=0,idleTimers=[],idleSince=0,savedV=null,wakeT=0,wheelUp=0,wheelT=0,touchY=null;
+function poke(){if(idle)return;clearTimeout(idleT);idleT=setTimeout(startIdle,IDLE_MS)}
 ['pointermove','pointerdown','keydown','wheel','touchstart'].forEach(ev=>addEventListener(ev,poke,{passive:true,capture:true}));
-function startIdle(){
-  if(drag||popCtx||!pop.hidden||document.hidden){poke();return}
-  idle=true;document.body.classList.add('idle');$('help').classList.remove('open');
+const wakeBtn=$('wake');
+function showWake(){if(!idle||performance.now()-idleSince<400)return;document.body.classList.add('showWake');clearTimeout(wakeT);wakeT=setTimeout(()=>document.body.classList.remove('showWake'),2500)}
+// While asleep, swallow everything except the ways out.
+addEventListener('pointermove',()=>{if(idle)showWake()},{capture:true});
+addEventListener('keydown',e=>{if(!idle)return;if(e.target===wakeBtn&&(e.key==='Enter'||e.key===' '))return;e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')stopIdle();else showWake()},{capture:true});
+addEventListener('wheel',e=>{if(!idle)return;e.preventDefault();e.stopImmediatePropagation();showWake();
+  // A two-finger swipe up on a trackpad
+  if(e.deltaY>0&&!e.ctrlKey){wheelUp+=e.deltaY;clearTimeout(wheelT);wheelT=setTimeout(()=>wheelUp=0,400);if(wheelUp>220){wheelUp=0;stopIdle()}}},{capture:true,passive:false});
+addEventListener('touchstart',e=>{if(idle){touchY=e.touches[0].clientY;showWake()}},{capture:true,passive:true});
+addEventListener('touchend',e=>{if(idle&&touchY!=null){const dy=e.changedTouches[0].clientY-touchY;touchY=null;if(dy<-60)stopIdle()}},{capture:true,passive:true});
+wakeBtn.addEventListener('click',()=>{if(idle)stopIdle()});
+$('bSleep').addEventListener('click',()=>{clearTimeout(idleT);startIdle(true)});
+function startIdle(force){
+  if(!force&&(drag||popCtx||!pop.hidden||document.hidden||demoOn||!$('welcome').hidden)){poke();return}
+  if(lmode)setLmode(false);closePop();sel=null;drag=null;
+  idle=true;idleSince=performance.now();savedV={...V};document.body.classList.add('idle');$('help').classList.remove('open');
+  const zF=Math.max(1,Math.min(1.6,L.E/(R(S.rings)+50)));
+  V={z:zF,ox:0,oy:0};render(true);V.z=zF;applyView();
   if(reduceM.matches)return;
-  const t0=performance.now(),base=rotShown;
+  const t0=performance.now(),base=rotShown,ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  // camera: rest on the whole drawing, glide in to one word, linger, glide back out
+  let cam={ph:'rest',t:t0,dur:5000,from:{...V},z:zF,id:null};
+  const target=id=>{const n=id&&svg.querySelector(`g.node[data-node="${id}"] .dot`),m=svg.getScreenCTM();
+    if(!n||!m)return{ox:0,oy:0};const r=n.getBoundingClientRect(),p=new DOMPoint(r.x+r.width/2,r.y+r.height/2).matrixTransform(m.inverse());return{ox:p.x,oy:p.y}};
+  const next=now=>{const words=[...svg.querySelectorAll('g.node[data-node]')].filter(n=>n.dataset.node!=='c'&&getComputedStyle(n).opacity>.5);
+    if(cam.ph==='rest'){const pick=words.length?words[Math.floor(Math.random()*words.length)].dataset.node:'c';cam={ph:'in',t:now,dur:3500,from:{...V},z:zF*(1.8+Math.random()*1.2),id:pick}}
+    else if(cam.ph==='in')cam={ph:'hold',t:now,dur:3500,from:{...V},z:cam.z,id:cam.id};
+    else if(cam.ph==='hold')cam={ph:'out',t:now,dur:3500,from:{...V},z:zF,id:null};
+    else cam={ph:'rest',t:now,dur:5000+Math.random()*3000,from:{...V},z:1,id:null}};
   const spin=now=>{const a=base+(now-t0)/1000*3,g=document.getElementById('rotg'),cg=document.getElementById('cg');
     if(g)g.setAttribute('transform',`rotate(${a.toFixed(2)})`);
     if(cg)cg.setAttribute('transform',`translate(${C} ${C}) rotate(${(-a).toFixed(2)})`);
+    let k=Math.min(1,(now-cam.t)/cam.dur);
+    if(cam.ph==='in'){const tg=target(cam.id),e=ease(k);V={z:cam.from.z+(cam.z-cam.from.z)*e,ox:cam.from.ox+(tg.ox-cam.from.ox)*e,oy:cam.from.oy+(tg.oy-cam.from.oy)*e}}
+    else if(cam.ph==='hold'){const tg=target(cam.id);V={z:cam.z,ox:tg.ox,oy:tg.oy}}
+    else if(cam.ph==='out'){const e=ease(k);V={z:cam.from.z+(zF-cam.from.z)*e,ox:cam.from.ox*(1-e),oy:cam.from.oy*(1-e)}}
+    applyView();
+    if(k>=1)next(now);
     idleRAF=requestAnimationFrame(spin)};
   idleRAF=requestAnimationFrame(spin);
   play();
 }
 function stopIdle(){
-  idle=false;document.body.classList.remove('idle');cancelAnimationFrame(idleRAF);
+  if(!idle)return;
+  idle=false;document.body.classList.remove('idle','showWake');cancelAnimationFrame(idleRAF);clearTimeout(wakeT);
   idleTimers.forEach(clearTimeout);idleTimers=[];
   svg.getAnimations({subtree:true}).forEach(a=>a.cancel());
-  render(true);
+  if(savedV)V=savedV;savedV=null;
+  render(true);poke();
+  if(demoOn)endDemo();
 }
 const at=(ms,fn)=>idleTimers.push(setTimeout(fn,ms));
 function play(){
@@ -611,8 +703,135 @@ function play(){
   at(end+5000,()=>all.forEach(el=>{el.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-in'}).onfinish=()=>{el.style.opacity=0}}));
   at(end+6200,play);
 }
+
+// ---- Edit line type: only lines are selectable; zoom, pan and the Rotate bar still work ----
+const lp=$('lpanel'),lW=$('lW'),segB=[...lp.querySelectorAll('[data-lt]')];
+function lui(){
+  const ls=[...lsel].map(i=>S.links[i]).filter(Boolean),has=ls.length>0;
+  segB.forEach(b=>{b.disabled=!has;b.setAttribute('aria-pressed',has&&ls.every(l=>ltype(l)===b.dataset.lt))});
+  lW.disabled=!has;if(has&&document.activeElement!==lW){const w=lwid(ls[0]);lW.value=ls.every(l=>lwid(l)===w)?w:''}
+  $('lphint').textContent=has?`${ls.length} line${ls.length>1?'s':''} selected. Shift-click to add more.`:'Click a line to select it; Shift-click to add more.';
+}
+function setLmode(on){
+  lmode=on;lsel.clear();sel=null;closePop();document.body.classList.toggle('lmode',on);
+  $('bLines').setAttribute('aria-pressed',on);lp.hidden=!on;render(true);if(on)lui();
+}
+$('bLines').addEventListener('click',()=>setLmode(!lmode));
+svg.addEventListener('pointerdown',e=>{
+  if(!lmode)return;e.stopImmediatePropagation();e.preventDefault();
+  const l=e.target.closest('[data-link]');
+  if(!l){if(!e.shiftKey)lsel.clear()}
+  else{const i=+l.dataset.link;if(e.shiftKey||e.metaKey||e.ctrlKey){lsel.has(i)?lsel.delete(i):lsel.add(i)}else{lsel.clear();lsel.add(i)}}
+  render(true);lui();
+},{capture:true});
+svg.addEventListener('dblclick',e=>{if(lmode)e.stopImmediatePropagation()},{capture:true});
+segB.forEach(b=>b.addEventListener('click',()=>{if(!lsel.size)return;snap();
+  lsel.forEach(i=>{const l=S.links[i];if(l){l.type=b.dataset.lt;delete l.dashed}});render(true);save();lui()}));
+let wSnap=false;
+lW.addEventListener('focus',()=>{wSnap=false});
+lW.addEventListener('input',()=>{const v=+lW.value;if(!lsel.size||!(v>0))return;if(!wSnap){snap();wSnap=true}
+  lsel.forEach(i=>{const l=S.links[i];if(l)l.w=Math.min(10,Math.max(.25,v))});render(true);save()});
+$('lReset').addEventListener('click',()=>{if(!S.links.length)return;snap();S.links.forEach(l=>{delete l.type;delete l.dashed;delete l.w});render(true);save();lui();status('All lines reset to normal, '+DEFW+' pt')});
+addEventListener('keydown',e=>{
+  if(!lmode||e.target===lW)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();setLmode(false);return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.stopImmediatePropagation();undo();lsel.clear();render(true);lui();return}
+  if(e.target.tagName==='BUTTON')return;
+  e.stopImmediatePropagation();
+},{capture:true});
+
+// ---- Example drawing: Extinct birds, five rings, spread round the full circle ----
+const EX=(()=>{
+  // Each ring: [label, the inner actor(s) it links back to, '~' for a dashed (weak or contested) link]
+  const rings=[
+    ['Dodo','Great auk','Labrador duck','Passenger pigeon','Heath hen','Carolina parakeet','Eskimo curlew','Spectacled cormorant','Huia','Stephens Island wren','Kauaʻi ʻōʻō','Moa','Elephant bird','Guadalupe caracara'].map(b=>[b,'c']),
+    [['Introduced rats and pigs','Dodo'],['Sailors hunting for fresh meat','Dodo|Great auk'],['Macaques eating eggs','Dodo'],
+     ['Feather and oil hunters','Great auk'],['Egg and skin collectors','Great auk'],['Mussel beds disappearing','Labrador duck'],
+     ['Market hunters','Passenger pigeon|Labrador duck|Heath hen'],['Forests cleared for farms','Passenger pigeon'],['Nesting colonies raided','Passenger pigeon'],
+     ['Blackhead disease from poultry','Heath hen'],['Wildfire on the last scrubland','Heath hen'],
+     ['Orchard farmers shooting flocks','Carolina parakeet'],['Plume trade','Carolina parakeet|Huia'],
+     ['Spring hunting in the Midwest','Eskimo curlew'],['Prairie ploughed for wheat','Eskimo curlew'],
+     ['Fur traders and sailors','Spectacled cormorant'],['Feathers as status gifts','Huia'],['A lighthouse keeper’s cat','Stephens Island wren'],
+     ['Avian malaria','Kauaʻi ʻōʻō'],['Hurricanes Iwa and Iniki','Kauaʻi ʻōʻō'],['Hunting by first settlers','Moa'],['Forest burning','Moa|Elephant bird'],
+     ['Egg harvesting','Elephant bird'],['Goatherders shooting','Guadalupe caracara'],['Goats stripping the island','Guadalupe caracara']],
+    [['Sailing ships','Sailors hunting for fresh meat'],['Ships’ rats from Dutch fleets','Introduced rats and pigs'],['Rendering pots for oil','Feather and oil hunters'],
+     ['Dealers’ price lists','Egg and skin collectors'],['Shellfish dredging','Mussel beds disappearing'],['Shotguns and nets','Market hunters'],
+     ['Railways to the cities','Market hunters'],['Telegraph tip-offs','Market hunters|Nesting colonies raided'],['Ice-packed barrels','Market hunters'],
+     ['Steel ploughs','Forests cleared for farms|Prairie ploughed for wheat'],['Poultry farms','Blackhead disease from poultry'],['Fruit orchards','Orchard farmers shooting flocks'],
+     ['Milliners’ workshops','Plume trade'],['Mosquitoes arriving by ship (1826)','Avian malaria'],['Lighthouse built (1894)','A lighthouse keeper’s cat'],
+     ['Cane plantations','Forest burning'],['Waka canoes','Hunting by first settlers'],['Rice paddies and cattle','Egg harvesting|Forest burning'],
+     ['Ranching on the island','Goats stripping the island'],['Trading posts','Fur traders and sailors'],['Bounties paid for raptors','Goatherders shooting'],
+     ['Taxidermists','Feathers as status gifts'],['Game wagons','Spring hunting in the Midwest'],['Fire-break roads','Wildfire on the last scrubland']],
+    [['Ship logbooks','Sailing ships'],['Savery’s dodo paintings','Sailing ships~'],['Museum drawers of skins','Dealers’ price lists'],
+     ['Last pair killed on Eldey (1844)','Dealers’ price lists'],['Audubon’s Birds of America','Shotguns and nets'],['Martha, the last pigeon (1914)','Railways to the cities'],
+     ['Commodity price columns','Telegraph tip-offs'],['Freight receipts','Ice-packed barrels'],['Heath hen reserve (1908)','Poultry farms~|Fire-break roads'],
+     ['Lacey Act (1900)','Milliners’ workshops~'],['Migratory Bird Treaty (1918)','Milliners’ workshops~|Game wagons'],['Plumage League petitions','Milliners’ workshops'],
+     ['IUCN Red List','Mosquitoes arriving by ship (1826)'],['Recording of the last ʻōʻō song','Mosquitoes arriving by ship (1826)'],
+     ['Rothschild’s specimen purchases','Lighthouse built (1894)'],['Colonial land titles','Cane plantations'],['Midden excavations','Waka canoes'],
+     ['Eggshell fragments in dunes','Rice paddies and cattle'],['Mexican land grants','Ranching on the island'],['Bounty records','Bounties paid for raptors'],
+     ['Company trading ledgers','Trading posts'],['Huia skins in collections','Taxidermists'],['Crop damage complaints','Fruit orchards'],
+     ['Last confirmed sighting (1963)','Steel ploughs~']],
+    [['Colonial trade routes','Ship logbooks|Colonial land titles|Company trading ledgers'],['Art and memory','Savery’s dodo paintings'],
+     ['Taxonomy and natural history','Museum drawers of skins|Audubon’s Birds of America'],['Collectors’ prestige economy','Rothschild’s specimen purchases|Last pair killed on Eldey (1844)'],
+     ['Urban appetite for cheap meat','Freight receipts|Commodity price columns'],['The idea of extinction itself','Martha, the last pigeon (1914)'],
+     ['Conservation movement','Migratory Bird Treaty (1918)|Heath hen reserve (1908)|IUCN Red List~'],['Victorian fashion','Plumage League petitions|Lacey Act (1900)~'],
+     ['Sound archives','Recording of the last ʻōʻō song'],['Archaeology','Midden excavations|Eggshell fragments in dunes'],
+     ['Island ecology','Mexican land grants'],['Predator control policy','Bounty records'],['De-extinction projects','Huia skins in collections~'],
+     ['Industrial agriculture','Crop damage complaints|Last confirmed sighting (1963)'],['Endangered species law','IUCN Red List'],['Settler colonialism','Company trading ledgers']]];
+  const words=[],id={'c':'c'},links=[];let n=1;
+  rings.forEach((r,i)=>r.forEach(([label],j)=>{const w={id:'w'+n++,ring:i+1,ord:j,anc:90,ang:90,label};words.push(w);id[label]=w.id}));
+  rings.forEach(r=>r.forEach(([label,ps])=>ps.split('|').forEach(p=>{const d=p.endsWith('~'),q=d?p.slice(0,-1):p;
+    if(id[q]&&id[label])links.push({a:id[q],b:id[label],...(d?{dashed:true}:{})})})));
+  return{center:'Extinct birds',rings:5,words,links,seq:n,spread:{1:true},vrot:0};
+})();
+function openExample(){
+  if(demoOn)endDemo();snap();S=JSON.parse(JSON.stringify(EX));sel=null;closePop();
+  rotShown=rotTarget=0;V={z:1,ox:0,oy:0};commit();showV();status('Opened the example (Undo to go back)');
+}
+$('bEx').addEventListener('click',()=>{$('help').classList.remove('open');openExample()});
+if(location.hash==='#example')S=JSON.parse(JSON.stringify(EX));
+
+// ---- "Video": the sleep-style preview, played on the example, with tips along the way ----
+const demoEl=$('demo'),cap=$('demoCap');let demoTimers=[],demoBack=null;
+const TIPS=['This is an actor-network: the topic sits in the centre',
+  'Each ring holds actors: people, animals, diseases, machines, laws, ideas',
+  'Lines show how one actor acts on another, from the centre outward',
+  'Dashed lines are links that are weak or contested',
+  'Double-click a ring to add your own actors',
+  'Drag from one dot to another to draw a link',
+  'Drag a ring to turn it; triple-click it to spread its words round',
+  'Press ? any time for the full list. Skip or Esc to start your own'];
+function playDemo(){
+  if(demoOn)return;
+  if(idle)stopIdle();$('help').classList.remove('open');$('welcome').hidden=true;closePop();
+  demoBack={S:JSON.stringify(S),V:{...V}};
+  demoOn=true;demoEl.hidden=false;document.body.classList.add('demo');sel=null;
+  S=JSON.parse(JSON.stringify(EX));rotShown=rotTarget=0;V={z:1,ox:0,oy:0};render();
+  startIdle(true);
+  TIPS.forEach((t,k)=>demoTimers.push(setTimeout(()=>{cap.textContent=t;cap.animate([{opacity:0},{opacity:1}],{duration:400})},k*3200)));
+  demoTimers.push(setTimeout(endDemo,TIPS.length*3200+1200));
+}
+function endDemo(){
+  if(!demoOn)return;demoTimers.forEach(clearTimeout);demoTimers=[];
+  demoOn=false;demoEl.hidden=true;document.body.classList.remove('demo');cap.textContent='';
+  if(idle)stopIdle();
+  if(demoBack){S=JSON.parse(demoBack.S);V=demoBack.V;sel=null;demoBack=null}
+  rotShown=rotTarget=+S.vrot||0;const v=V;render();V=v;applyView();showV();poke();
+}
+$('demoSkip').addEventListener('click',endDemo);
+addEventListener('keydown',e=>{if(demoOn&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();endDemo()}},{capture:true});
+$('bDemo').addEventListener('click',playDemo);
+
+// ---- First visit: a short welcome with the video, the example, or a blank page ----
+const seen=()=>{try{localStorage.setItem('ant-rings-welcomed','1')}catch(_){}};
+let welcomed=false;try{welcomed=!!localStorage.getItem('ant-rings-welcomed')}catch(_){}
+$('wDemo').addEventListener('click',()=>{seen();playDemo()});
+$('wEx').addEventListener('click',()=>{seen();$('welcome').hidden=true;openExample()});
+$('wBlank').addEventListener('click',()=>{seen();$('welcome').hidden=true});
+
 poke();
 render();
+if(firstVisit&&!welcomed&&location.hash!=='#example')$('welcome').hidden=false;
 }
 </script>
 </body>
