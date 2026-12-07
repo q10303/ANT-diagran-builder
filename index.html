@@ -36,7 +36,12 @@ main{flex:1;display:flex;min-height:0}
 /* Vertical bar on the right that turns the whole drawing */
 .dial{position:absolute;right:0;top:12%;bottom:12%;width:52px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:4}
 .dial label,.dial output{font-size:12px;color:var(--mute)}
+.dial{width:64px}
+.vtrack{position:relative;flex:1;width:28px;display:flex;margin-right:12px}
 #vrot{flex:1;writing-mode:vertical-lr;direction:rtl;width:28px;accent-color:#e9a800;cursor:ns-resize;margin:0}
+/* degree readout rides beside the handle, written vertically */
+#vrotV{position:absolute;left:30px;top:50%;writing-mode:vertical-rl;transform:translateY(-50%);font-size:12px;color:var(--ink);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.varr{width:28px;min-height:26px;height:26px;padding:0;font-size:11px;border-radius:6px;margin-right:12px;line-height:1;user-select:none;-webkit-user-select:none;touch-action:none}
 /* Instructions: a small ? that grows into the list of commands */
 #help{position:absolute;left:max(4vw,16px);bottom:52px;z-index:7}
 .qbtn{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;font-size:17px;font-weight:700;transition:transform .2s ease}
@@ -116,9 +121,9 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
     <button id="bDel">Delete</button>
   </div>
     <svg id="board" viewBox="0 0 1000 1000" aria-label="Rings with actants and links"></svg>
-    <div class="dial"><label for="vrot">Rotate</label><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV">0°</output></div>
+    <div class="dial"><label for="vrot">Rotate</label><button id="vUp" class="varr" aria-label="Turn anticlockwise one degree" title="Press or hold">▲</button><div class="vtrack"><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV" for="vrot">0°</output></div><button id="vDn" class="varr" aria-label="Turn clockwise one degree" title="Press or hold">▼</button></div>
     <div id="help">
-      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Double-click it to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Leave it alone</dt><dd>After 30 seconds the controls hide and the drawing plays itself; move or touch to return.</dd></dl></div>
+      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Leave it alone</dt><dd>After 30 seconds the controls hide and the drawing plays itself; move or touch to return.</dd></dl></div>
       <button id="bHelp" class="qbtn" aria-expanded="false" aria-controls="helpPanel" title="Instructions">?</button>
     </div>
     <p id="credit">Created by Kyuwon Park</p>
@@ -524,10 +529,36 @@ $('fOpen').addEventListener('change',async e=>{
 for(let i=1;i<=S.rings;i++)S.words.filter(w=>w.ring===i&&w.ord==null).sort((x,y)=>rel(x.ang||0)-rel(y.ang||0)).forEach((w,j)=>w.ord=j+1e3);
 // Rotate bar: turns the whole drawing round the centre and remembers the angle.
 const vr=$('vrot'),vrV=$('vrotV');
-function showV(){vr.value=Math.round(((+S.vrot||0)+540)%360-180);vrV.textContent=vr.value+'°'}
+function showV(){vr.value=Math.round(((+S.vrot||0)+540)%360-180);vrV.textContent=vr.value+'°';
+  const h=vr.getBoundingClientRect().height,th=16;vrV.style.top=(th/2+(180-vr.value)/360*(h-th))+'px'}
+addEventListener('resize',showV);
 function applyV(v){S.vrot=v;cancelAnimationFrame(rotRAF);rotShown=rotTarget=v;closePop();render(true);showV();save()}
 vr.addEventListener('input',()=>applyV(+vr.value));
 vr.addEventListener('dblclick',()=>applyV(0));
+// Continuous turning: dragging past either end wraps round to the other end and keeps going.
+const wrap=v=>((Math.round(v)+180)%360+360)%360-180;
+let vrDrag=null;
+vr.addEventListener('pointerdown',e=>{
+  if(e.button)return;e.preventDefault();vr.focus();
+  const r=vr.getBoundingClientRect(),v0=180-(e.clientY-r.top)/r.height*360;
+  vrDrag={y:e.clientY,v0,h:r.height};try{vr.setPointerCapture(e.pointerId)}catch(_){}
+  applyV(wrap(v0));
+});
+vr.addEventListener('pointermove',e=>{if(!vrDrag)return;e.preventDefault();applyV(wrap(vrDrag.v0+(vrDrag.y-e.clientY)/vrDrag.h*360))});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>vr.addEventListener(t,()=>{vrDrag=null}));
+// Arrow buttons: press for one degree, hold to keep turning.
+[['vUp',1],['vDn',-1]].forEach(([id,d])=>{const b=$(id);let t=0,iv=0;
+  const stop=()=>{clearTimeout(t);clearInterval(iv)};
+  // Held past 1.5 s, each step grows exponentially (doubling every 0.4 s) up to 15 degrees.
+  b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();stop();applyV(wrap((+S.vrot||0)+d));const t0=Date.now();
+    t=setTimeout(()=>{iv=setInterval(()=>{const el=Date.now()-t0,st=el<1500?1:Math.min(15,Math.pow(2,(el-1500)/400));applyV(wrap((+S.vrot||0)+d*st))},30)},350)});
+  ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();applyV(wrap((+S.vrot||0)+d))}});
+});
+vr.addEventListener('keydown',e=>{
+  const st={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:15,PageDown:-15}[e.key];
+  if(st==null)return;e.preventDefault();applyV(wrap((+S.vrot||0)+st));
+});
 showV();
 
 // Instructions toggle
