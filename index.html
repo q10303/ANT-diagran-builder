@@ -84,6 +84,12 @@ body.idle .lpanel{opacity:0;pointer-events:none}
 .exclose kbd{font:600 11px Helvetica,Arial,sans-serif;border:1px solid currentColor;border-radius:4px;padding:1px 5px;margin-right:6px;opacity:.85}
 body.exOpen .sel,body.exOpen .lpanel{top:52px}
 body.idle .exclose,body.demo .exclose{display:none}
+.exp{position:absolute;top:0;right:76px;z-index:8;width:300px;display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.exp[hidden]{display:none}
+.exrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exn{margin:0;font-size:12px;color:var(--mute);line-height:1.35;flex:1}
+.exp .ok{background:var(--acc);color:var(--accInk);border-color:var(--accInk)}
+body.idle .exp{display:none}
 /* Idle preview: only the drawing shows while nobody is using the page */
 header,.bar,.dial,#help,#credit,#hint,.sel{transition:opacity .8s ease}
 body.idle header,body.idle .bar,body.idle .dial,body.idle #help,body.idle #credit,body.idle #hint,body.idle .sel,body.idle .pop{opacity:0;pointer-events:none}
@@ -147,6 +153,7 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
     <button id="bFit">Fit view</button>
     <button id="bUndo">Undo</button>
     <button id="bCopy">Copy SVG</button>
+    <button id="bExport" aria-expanded="false" aria-controls="expPanel">Export</button>
     <button id="bClear">Clear</button>
   </div>
 </div>
@@ -158,6 +165,11 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
     <button id="bDash">Make dashed</button>
     <button id="bDel">Delete</button>
   </div>
+    <div id="expPanel" class="exp" hidden>
+      <div class="exrow"><button type="button" id="ePdf" class="ok">Export PDF</button><span class="exn">High resolution: 6000 × 6000 px, 300 dpi (51 × 51 cm)</span></div>
+      <div class="exrow"><label class="lw">PNG size <input id="ePx" type="number" min="500" max="16000" step="100" value="4000" inputmode="numeric"> px</label><button type="button" id="ePng">Export PNG</button></div>
+      <p class="exn" id="eMsg">The drawing is square, so this is its width and height. Very large sizes may be too big for some browsers (Safari tops out near 4000 px).</p>
+    </div>
     <div id="lpanel" class="lpanel" hidden>
       <p class="lph" id="lphint">Click a line to select it. Shift adds, Ctrl/⌘ toggles. Drag → for a window, ← for a crossing box.</p>
       <div class="seg" role="group" aria-label="Line type">
@@ -171,7 +183,7 @@ svg text{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif}
     <svg id="board" viewBox="0 0 1000 1000" aria-label="Rings with actants and links"></svg>
     <div class="dial"><label for="vrot">Rotate</label><button id="vUp" class="varr" aria-label="Turn anticlockwise one degree" title="Press or hold">▲</button><div class="vtrack"><input id="vrot" type="range" min="-180" max="180" step="1" value="0" title="Drag to turn the whole drawing; double-click to reset"><output id="vrotV" for="vrot">0°</output></div><button id="vDn" class="varr" aria-label="Turn clockwise one degree" title="Press or hold">▼</button></div>
     <div id="help">
-      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><div class="hpb"><button id="bDemo" type="button">▶ Show video</button><button id="bEx" type="button">Open example</button></div><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>▶ Show video</dt><dd>A 25-second preview of the example playing itself, with tips on how to use the page. Skip or Esc ends it; your own drawing is untouched.</dd><dt>Open example</dt><dd>Leave it with the “Esc Escape example” button at the top left, or the Esc key, to get your own drawing back. Load a full drawing on extinct birds, over 200 actors on 5 rings, to explore (Undo brings yours back).</dd><dt>Sleep (button)</dt><dd>Go to sleep mode straight away.</dd><dt>Edit line type</dt><dd>Only the lines can be clicked (zoom, pan and Rotate still work). Select lines as in Rhino: click picks one, Shift-click adds, Ctrl/⌘-click toggles, drag left→right for a window (lines fully inside) or right→left for a crossing box (lines it touches), Ctrl/⌘ A selects all, Esc clears. Then choose Normal, Dashed or Dotted and set the thickness in pt. Reset all makes every line normal again. Press the button again or Esc to finish.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Sleep</dt><dd>Hide everything but the drawing, which fills the screen, turns, zooms in and out, and redraws itself. It also starts by itself after 30 seconds untouched. To wake it, press Esc, or move the mouse and click “Esc Exit sleep” at the bottom.</dd></dl></div>
+      <div id="helpPanel" class="hp" role="region" aria-label="Instructions"><h2>Instructions</h2><div class="hpb"><button id="bDemo" type="button">▶ Show video</button><button id="bEx" type="button">Open example</button></div><dl><dt>Double-click a ring</dt><dd>Add a word at the nearest N, E, S or W point. Separate several words with commas to add them all at once, and pick a word to connect them to.</dd><dt>Triple-click a ring</dt><dd>Spread its words evenly round the ring, or stack them together again.</dd><dt>Drag a ring</dt><dd>Turn its words round it. Linked words on outer rings follow.</dd><dt>Drag dot to dot</dt><dd>Draw a line between two words, or a word and the centre.</dd><dt>Drag a word’s text</dt><dd>Move it along its ring, or onto another ring.</dd><dt>Click a word or line</dt><dd>Select it, to rename, make dashed or solid, or delete.</dd><dt>Double-click the centre</dt><dd>Rename the topic in the middle.</dd><dt>Double-click a word</dt><dd>Rename it (also: select and press Enter).</dd><dt>Double-click a line</dt><dd>Remove it.</dd><dt>Delete / Backspace</dt><dd>Remove the selected word or line.</dd><dt>Esc</dt><dd>Deselect, or close the add-word box.</dd><dt>Ctrl / ⌘ Z</dt><dd>Undo.</dd><dt>Pinch, or Ctrl + scroll</dt><dd>Zoom in and out where the cursor is.</dd><dt>Two-finger scroll</dt><dd>Pan around the drawing.</dd><dt>Rotate bar (right)</dt><dd>Turn the whole drawing. Keep dragging past the top or bottom and it wraps round, so it turns continuously. Press ▲ or ▼ to turn one degree at a time, or hold to keep turning (after 1.5 s it speeds up). Double-click the bar to reset.</dd><dt>Rings − / +</dt><dd>Remove the outer ring (once it is empty) or add one.</dd><dt>▶ Show video</dt><dd>A 25-second preview of the example playing itself, with tips on how to use the page. Skip or Esc ends it; your own drawing is untouched.</dd><dt>Open example</dt><dd>Leave it with the “Esc Escape example” button at the top left, or the Esc key, to get your own drawing back. Load a full drawing on extinct birds, over 200 actors on 5 rings, to explore (Undo brings yours back).</dd><dt>Sleep (button)</dt><dd>Go to sleep mode straight away.</dd><dt>Edit line type</dt><dd>Only the lines can be clicked (zoom, pan and Rotate still work). Select lines as in Rhino: click picks one, Shift-click adds, Ctrl/⌘-click toggles, drag left→right for a window (lines fully inside) or right→left for a crossing box (lines it touches), Ctrl/⌘ A selects all, Esc clears. Then choose Normal, Dashed or Dotted and set the thickness in pt. Reset all makes every line normal again. Press the button again or Esc to finish.</dd><dt>Save / Open</dt><dd>Save the drawing as a .json file, or open a saved one.</dd><dt>Fit view</dt><dd>Zoom back out to the whole drawing.</dd><dt>Export</dt><dd>Save the drawing as a high-resolution PDF (6000 px, 300 dpi), or as a PNG at any size you type in.</dd><dt>Copy SVG</dt><dd>Copy the drawing as a vector picture for Illustrator.</dd><dt>Clear</dt><dd>Remove all words and lines (click twice; Undo brings them back).</dd><dt>Sleep</dt><dd>Hide everything but the drawing, which fills the screen, turns, zooms in and out, and redraws itself. It also starts by itself after 30 seconds untouched. To wake it, press Esc, or move the mouse and click “Esc Exit sleep” at the bottom.</dd></dl></div>
       <button id="bHelp" class="qbtn" aria-expanded="false" aria-controls="helpPanel" title="Instructions">?</button>
     </div>
     <p id="credit">Created by Kyuwon Park</p>
@@ -546,10 +558,11 @@ function exportSVG(){
   layout();offsets();
   const ink='#141414',ring='#bdbdbd',lnk='#2f6f86',E=L.E;
   let h=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-E} ${-E} ${2*E} ${2*E}" width="${2*E}" height="${2*E}" font-family="Helvetica, Arial, sans-serif">`;
+  h+=`<g transform="rotate(${(+S.vrot||0).toFixed(2)})">`;
   for(let i=1;i<=S.rings;i++)h+=`<circle cx="${C}" cy="${C}" r="${R(i)}" fill="none" stroke="${ring}" stroke-width="0.75"/>`;
   for(const l of S.links){const d=dashOf(l);h+=`<path d="${curve(l)}" fill="none" stroke="${colorOf(l)}" stroke-width="${lwid(l)}" stroke-linejoin="round"${d?` stroke-dasharray="${d}"${ltype(l)==='dotted'?' stroke-linecap="round"':''}`:''}/>`}
   for(const w of S.words){const g=geom(w);h+=`<g transform="translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.rot.toFixed(1)})"><circle r="4.5" fill="#fff" stroke="${ink}" stroke-width="0.75"/>${ltext(w.label,g.dx,g.fs,`fill="${ink}"`)}</g>`}
-  h+=`<circle cx="${C}" cy="${C}" r="7" fill="${ink}"/><text x="${C}" y="${C-18}" font-size="19" font-weight="700" fill="${ink}" text-anchor="middle">${esc(S.center)}</text>`;
+  h+=`<circle cx="${C}" cy="${C}" r="7" fill="${ink}"/></g><text x="${C}" y="${C-18}" font-size="19" font-weight="700" fill="${ink}" text-anchor="middle">${esc(S.center)}</text>`;
   return h+'</svg>';
 }
 $('bCopy').addEventListener('click',()=>{
@@ -563,6 +576,16 @@ let dl=null;
 const getDl=()=>{try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}catch(e){}};
 getDl();setTimeout(getDl,1500);
 function fileName(){const d=new Date(),p=n=>String(n).padStart(2,'0'),b=String(S.center||'drawing').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,40)||'drawing';return`${b}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`}
+async function saveBlob(name,blob,desc,mime,ext){
+  if(window.showSaveFilePicker&&window.top===window){
+    try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:desc,accept:{[mime]:[ext]}}]});
+      const w=await h.createWritable();await w.write(blob);await w.close();status('Saved '+h.name);return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  if(dl){try{await dl.save({filename:name,data:blob});status('Saved '+name);return}catch(e){}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);status('Saved '+name)}
+  catch(e){status('Saving is blocked here')}
+}
 $('bSave').addEventListener('click',async()=>{
   const name=fileName(),data=JSON.stringify({app:'actor-network-rings',...S},null,1);
   if(window.showSaveFilePicker&&window.top===window){
@@ -575,6 +598,64 @@ $('bSave').addEventListener('click',async()=>{
   catch(e){status('Saving is blocked here')}
 });
 $('bOpen').addEventListener('click',()=>$('fOpen').click());
+
+// Export: PDF (high resolution) or PNG at a size you choose. The drawing is drawn exactly as Copy SVG gives it.
+const expP=$('expPanel'),eMsg=$('eMsg');
+$('bExport').addEventListener('click',()=>{const o=expP.hidden;expP.hidden=!o;$('bExport').setAttribute('aria-expanded',o)});
+addEventListener('pointerdown',e=>{if(!expP.hidden&&!expP.contains(e.target)&&e.target!==$('bExport')){expP.hidden=true;$('bExport').setAttribute('aria-expanded',false)}},{capture:true});
+const baseName=()=>fileName().replace(/\.json$/,'');
+async function rasterize(px){
+  const svgT=exportSVG(),img=new Image();
+  const url=URL.createObjectURL(new Blob([svgT],{type:'image/svg+xml'}));
+  try{img.src=url;await img.decode()}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  const cv=document.createElement('canvas');cv.width=cv.height=px;
+  const g=cv.getContext('2d');if(!g)throw new Error('size');
+  g.fillStyle='#fff';g.fillRect(0,0,px,px);g.drawImage(img,0,0,px,px);
+  if(g.getImageData(0,0,1,1).data[3]===0)throw new Error('size'); // canvas too big: browser left it blank
+  return cv;
+}
+const busy=(on,t)=>{['ePdf','ePng'].forEach(id=>$(id).disabled=on);if(t)eMsg.textContent=t};
+$('ePng').addEventListener('click',async()=>{
+  const px=Math.round(Math.min(16000,Math.max(500,+$('ePx').value||4000)));$('ePx').value=px;
+  busy(true,`Drawing ${px} × ${px} px…`);
+  try{const cv=await rasterize(px);const b=await new Promise(r=>cv.toBlob(r,'image/png'));if(!b)throw new Error('size');
+    await saveBlob(`${baseName()}-${px}px.png`,b,'PNG image','image/png','.png');eMsg.textContent=`Exported ${px} × ${px} px PNG.`}
+  catch(e){eMsg.textContent=`${px} px is too large for this browser. Try a smaller size.`}
+  busy(false);
+});
+$('ePdf').addEventListener('click',async()=>{
+  busy(true,'Building the PDF…');
+  let cv=null,px=0;
+  for(const p of[6000,4800,4000,3000]){try{cv=await rasterize(p);px=p;break}catch(e){}}
+  if(!cv){eMsg.textContent='This browser could not draw the PDF.';busy(false);return}
+  try{const b=await pdfFromCanvas(cv,px*72/300);
+    await saveBlob(`${baseName()}.pdf`,b,'PDF document','application/pdf','.pdf');
+    eMsg.textContent=`Exported PDF at ${px} × ${px} px, 300 dpi (${(px/300*2.54).toFixed(0)} × ${(px/300*2.54).toFixed(0)} cm).`}
+  catch(e){eMsg.textContent='The PDF could not be built here.'}
+  busy(false);
+});
+// A one-page PDF holding the drawing as a lossless (Flate) image, or a high-quality JPEG where the browser can't compress.
+async function pdfFromCanvas(cv,pt){
+  const W=cv.width,H=cv.height,g=cv.getContext('2d');let data,filter;
+  if(window.CompressionStream){
+    const cs=new CompressionStream('deflate'),wr=cs.writable.getWriter(),out=new Response(cs.readable).arrayBuffer();
+    for(let y=0;y<H;y+=256){const h=Math.min(256,H-y),d=g.getImageData(0,y,W,h).data,rgb=new Uint8Array(W*h*3);
+      for(let i=0,j=0;i<d.length;i+=4,j+=3){rgb[j]=d[i];rgb[j+1]=d[i+1];rgb[j+2]=d[i+2]}await wr.write(rgb)}
+    await wr.close();data=new Uint8Array(await out);filter='FlateDecode';
+  }else{const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));data=new Uint8Array(await b.arrayBuffer());filter='DCTDecode'}
+  const P=pt.toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+  const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n`);body();put('\nendobj\n')};
+  const content=`q ${P} 0 0 ${P} 0 0 cm /Im0 Do Q`;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+  obj(3,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${P} ${P}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /${filter} /Length ${data.length} >>\nstream\n`);put(data);put('\nendstream')});
+  obj(5,()=>put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const x=len;put(`xref\n0 6\n0000000000 65535 f \n${[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
 $('fOpen').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{
